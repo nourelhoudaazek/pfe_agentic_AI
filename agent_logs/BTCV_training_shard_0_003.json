@@ -1,0 +1,28 @@
+{
+  "patient_id": "BTCV_training_shard_0_003",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.814,
+  "snr_after": 23.539,
+  "quality_before": 0.3964,
+  "quality_after": 0.5013,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Prétraitement adapté : fenêtrage HU rein (normalize_robust_hu : -100/300). Résultat : SNR > 20 obtenu (23.5), artefact métallique mild contenu, quality_score > 0.5 typique post-normalisation. Prêt pour segmentation, correction suffisante dans ce contexte.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T23:04:24.024846+00:00"
+}

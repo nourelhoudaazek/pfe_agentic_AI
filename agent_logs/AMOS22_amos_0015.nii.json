@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS22_amos_0015.nii",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.577,
+  "snr_after": 47.188,
+  "quality_before": 0.3307,
+  "quality_after": 0.5007,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation du volume CT rein par fenêtrage HU ciblé [-100, 300] (normalize_robust_hu). Résultat : SNR corrigé à 47.2 et quality_score à 0.50 (dans la plage attendue post-normalisation), ce qui assure une image adaptée à la segmentation 3D rénale.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:29:10.091988+00:00"
+}

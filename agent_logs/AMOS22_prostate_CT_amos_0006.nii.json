@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS22_prostate_CT_amos_0006.nii",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.035,
+  "snr_after": 39.685,
+  "quality_before": 0.3406,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -50, 'hu_max': 200})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Le scan initial presentait un SNR extremement bas (0.04) et une qualite mediocre. Un fenetrage HU adapte a la prostate (hu_min=-50, hu_max=200) a permis de normaliser les valeurs ; le SNR obtenu (39.7) est tres bon, le quality_score post-normalisation est dans la plage attendue. \n\nCas prostate CT bruite, correction par fenetrage HU standard prostate, resultat satisfait : excellente amelioration du SNR, pretraitement termine.",
+  "verification_steps": [],
+  "timestamps": "2026-11-05T11:15:15.416166+00:00"
+}

@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS22_amos_0005.nii",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.852,
+  "snr_after": 37.987,
+  "quality_before": 0.324,
+  "quality_after": 0.5008,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Image CT rénale initialement très bruitée (SNR=0.85). Un fenêtrage HU ciblé rein ([-100, 300]) a permis d’obtenir un volume normalisé avec un SNR de 37.99 et une qualité correcte (quality_score=0.5) — stratégie satisfaisante conforme aux cas similaires, aucune correction supplémentaire nécessaire.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:22:50.709246+00:00"
+}

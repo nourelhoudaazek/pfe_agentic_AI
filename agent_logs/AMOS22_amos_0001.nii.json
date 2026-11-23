@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS22_amos_0001.nii",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.591,
+  "snr_after": 32.209,
+  "quality_before": 0.3267,
+  "quality_after": 0.5009,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation du volume CT selon le fenêtrage recommandé rein (normalize_robust_hu, [-100, 300]) ; le SNR est passé de 0.59 à 32.2, indiquant une correction efficace du bruit sans nécessité de filtre supplémentaire. Résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:21:13.472644+00:00"
+}

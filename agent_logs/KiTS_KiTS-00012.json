@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00012",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.183,
+  "snr_after": 31.019,
+  "quality_before": 0.3733,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation HU ciblée pour le rein (fenêtrage [-100, 300]) seule, sans filtre gaussien ajouté. Résultat : SNR corrigé à 31.0 (excellent), quality_score à 0.50, prétraitement terminé avec succès.",
+  "verification_steps": [],
+  "timestamps": "2026-11-05T15:07:58.188107+00:00"
+}

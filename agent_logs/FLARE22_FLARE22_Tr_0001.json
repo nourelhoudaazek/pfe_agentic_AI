@@ -1,0 +1,28 @@
+{
+  "patient_id": "FLARE22_FLARE22_Tr_0001",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.266,
+  "snr_after": 26.42,
+  "quality_before": 0.3739,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Volume initial très bruité (SNR = 0.27) avec artefact métallique léger, organe cible rein en CT : stratégie appliquée — normalisation HU robuste sur l’intervalle rénal standard [-100, 300]. Résultat satisfaisant : SNR corrigé à 26.4 et quality_score adapté à 0.50 (post-normalisation), aucune correction supplémentaire requise.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:52:29.339172+00:00"
+}

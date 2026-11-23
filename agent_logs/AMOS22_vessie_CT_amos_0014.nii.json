@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS22_vessie_CT_amos_0014.nii",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.023,
+  "snr_after": 57.377,
+  "quality_before": 0.3269,
+  "quality_after": 0.501,
+  "strategy": "normalize_robust_hu({'hu_min': -50, 'hu_max': 250})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage HU dédié à la vessie (hu_min=-50, hu_max=250) par normalize_robust_hu ; le SNR passe de 0.02 à 57.4 (excellent), quality_score à 0.50 après normalisation, tout en respectant les recommandations pour ce scénario. Résultat optimal atteint dès la première action, aucun autre traitement nécessaire.",
+  "verification_steps": [],
+  "timestamps": "2026-11-05T11:25:21.095523+00:00"
+}

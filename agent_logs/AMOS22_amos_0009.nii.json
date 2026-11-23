@@ -1,0 +1,28 @@
+{
+  "patient_id": "AMOS22_amos_0009.nii",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.631,
+  "snr_after": 86.168,
+  "quality_before": 0.3475,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie : application d’un fenêtrage HU adapté au rein (normalize_robust_hu[-100,300]) suite à une image CT bruyante avec artefacts métalliques légers. Résultat : SNR fortement amélioré (>86), quality_score conforme post-normalisation ; prétraitement satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:25:34.867152+00:00"
+}

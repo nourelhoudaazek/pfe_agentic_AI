@@ -1,0 +1,26 @@
+{
+  "patient_id": "FLARE22_FLARE22_Tr_0002",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.527,
+  "snr_after": 21.203,
+  "quality_before": 0.4085,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie suivie : normalisation HU dédiée au rein (fenêtrage -100/300 HU) appliquée d’emblée, conformément aux précédents cas de SNR très faible sans artefact — SNR obtenu après correction >20, qualité satisfaisante pour la segmentation rénale.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:53:15.521191+00:00"
+}

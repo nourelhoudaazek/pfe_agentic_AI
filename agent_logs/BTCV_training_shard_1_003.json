@@ -1,0 +1,26 @@
+{
+  "patient_id": "BTCV_training_shard_1_003",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.023,
+  "snr_after": 24.815,
+  "quality_before": 0.3401,
+  "quality_after": 0.501,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage HU standard rein (normalize_robust_hu[-100, 300]), ce qui a permis d’obtenir un SNR > 20 et un quality_score cohérent ; aucun filtre supplémentaire requis, le prétraitement est satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-11-05T17:00:44.209316+00:00"
+}

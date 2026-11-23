@@ -1,0 +1,47 @@
+# === Données et modèles (trop lourds) ===
+data/
+Datasets/
+*.nii
+*.nii.gz
+*.npy
+*.pth
+*.pt
+models/
+nnUNet_raw/
+nnUNet_preprocessed/
+nnUNet_results/
+agent_memory/
+
+# === Secrets ===
+.env
+
+# === Python / conda ===
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# === Divers ===
+wandb/
+*.log
+
+# === Fichiers volumineux / hors depot code (resultats intermediaires,
+# notebooks Kaggle, litterature, memoire personnel -- voir guide S7.1 :
+# le depot GitHub couvre les livrables TECHNIQUES, pas le memoire) ===
+results/
+scratchpad/
+kaggle_notebook/
+etat de l'art/
+memoire/
+
+# === Outils locaux (config perso, pas un livrable) ===
+.claude/
+.vscode/
+
+# === Dumps de travail temporaires (extraction bibliographie, verifs ponctuelles) ===
+*_dump.txt
+*_check.txt
+*_full.txt
+ref_search.txt
+~$*.docx
+Guide_Complet_PFE_Agentic_AI_Healthcare.docx

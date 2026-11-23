@@ -1,0 +1,28 @@
+{
+  "patient_id": "KiTS_KiTS-00008",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.432,
+  "snr_after": 31.465,
+  "quality_before": 0.3831,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie : application du fenêtrage HU standard rein (hu_min=-100, hu_max=300) via normalize_robust_hu, adaptée au contexte CT rein avec artefact métallique modéré et SNR initial très bas. Résultat : SNR corrigé très satisfaisant (31.47) et qualité conforme aux seuils attendus après normalisation, stratégie réussie.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:51:12.147637+00:00"
+}

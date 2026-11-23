@@ -1,0 +1,28 @@
+{
+  "patient_id": "BTCV_training_shard_0_007",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.284,
+  "snr_after": 28.203,
+  "quality_before": 0.3581,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation fenêtrée HU centrée rein ([-100, 300]) conformément aux cas similaires, ce qui a permis d'obtenir un SNR élevé (28.2) et une qualité post-correction satisfaisante malgré la présence modérée d’artefacts métalliques.\n\nRésultat : qualité d'image adaptée à la segmentation 3D rénale atteinte sans correction excessive.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T23:09:17.941918+00:00"
+}

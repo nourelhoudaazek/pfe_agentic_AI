@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS22_amos_0007.nii",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.517,
+  "snr_after": 37.959,
+  "quality_before": 0.3443,
+  "quality_after": 0.501,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Cas analysé : CT rénal très bruité au départ (SNR=0.52, pas d’artefact métallique). Fenêtrage HU standard rein appliqué (-100, 300), SNR corrigé à 38 (excellent) et qualité de normalisation conforme aux attentes après correction (score=0.50). Aucun filtre supplémentaire requis.\n\nStratégie retenue : normalisation HU ciblée rein (-100, 300) avec succès, volume prêt pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:24:56.806383+00:00"
+}

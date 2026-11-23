@@ -1,0 +1,26 @@
+{
+  "patient_id": "FLARE22_FLARE22_Tr_0003",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.454,
+  "snr_after": 29.832,
+  "quality_before": 0.3833,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation par fenêtrage HU standard rein ([-100, 300]), ce qui a permis de corriger le bruit initial (SNR passé de 0.45 à 29.8) et d’obtenir une qualité satisfaisante pour la suite du traitement.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:54:06.070248+00:00"
+}

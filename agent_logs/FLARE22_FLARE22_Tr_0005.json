@@ -1,0 +1,26 @@
+{
+  "patient_id": "FLARE22_FLARE22_Tr_0005",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.458,
+  "snr_after": 25.815,
+  "quality_before": 0.3947,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie adoptée : fenêtrage HU standard rein (normalize_robust_hu avec [-100, 300]) pour corriger le bruit très élevé ; SNR final > 20 et résultat conforme aux attentes pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:55:20.454174+00:00"
+}

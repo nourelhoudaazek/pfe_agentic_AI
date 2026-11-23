@@ -1,0 +1,28 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0012",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_severe"
+  ],
+  "snr_before": 0.363,
+  "snr_after": 27.365,
+  "quality_before": 0.3875,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage robuste HU adapté au rein ([-100, 300]) en raison d’un artefact métallique sévère et d’un bruit initial extrême ; le SNR est désormais excellent (27.4) et la qualité du volume est satisfaisante pour la suite de la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-23T22:00:33.034042+00:00"
+}

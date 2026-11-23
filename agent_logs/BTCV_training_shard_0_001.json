@@ -1,0 +1,28 @@
+{
+  "patient_id": "BTCV_training_shard_0_001",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.617,
+  "snr_after": 30.004,
+  "quality_before": 0.379,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation CT par fenêtrage HU adapté au rein ([−100,300]), ce qui a permis de faire passer le SNR de 0.62 à 30 (excellente amélioration), et d’obtenir une qualité post-correction attendue pour ce type de normalisation ; stratégie validée sans lissage supplémentaire car le SNR est désormais très bon.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T23:01:27.852794+00:00"
+}

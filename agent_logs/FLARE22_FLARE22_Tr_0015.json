@@ -1,0 +1,26 @@
+{
+  "patient_id": "FLARE22_FLARE22_Tr_0015",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.894,
+  "snr_after": 31.353,
+  "quality_before": 0.4078,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation par fenêtrage HU adapté au rein ([-100, 300]), comme pour les précédents cas similaires de CT rénaux fortement bruités ; le SNR atteint 31.4 après correction, la qualité est désormais satisfaisante.",
+  "verification_steps": [],
+  "timestamps": "2026-11-05T15:39:24.603937+00:00"
+}

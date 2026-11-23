@@ -1,0 +1,28 @@
+{
+  "patient_id": "AMOS_amos_0088",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.208,
+  "snr_after": 64.203,
+  "quality_before": 0.3334,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation par fenêtrage HU spécialisé rein (hu_min=-100, hu_max=300), résultat satisfaisant (SNR final = 64.2, quality_score = 0.50) et pas d’ajout de filtre puisque la correction a restauré une qualité largement suffisante malgré un SNR initial très faible et un artefact métallique faible.",
+  "verification_steps": [],
+  "timestamps": "2026-11-23T22:11:31.785106+00:00"
+}

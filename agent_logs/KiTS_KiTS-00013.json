@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00013",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.679,
+  "snr_after": 22.757,
+  "quality_before": 0.3839,
+  "quality_after": 0.5013,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation HU resserrée sur l’intervalle rénal standard [–100, 300]. Résultat : SNR corrigé à 22.8 et qualité d’image conforme pour la segmentation rénale (quality_score=0.50). Résultat satisfaisant, similaire aux cas précédents.",
+  "verification_steps": [],
+  "timestamps": "2026-11-05T15:08:42.854323+00:00"
+}

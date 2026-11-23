@@ -1,0 +1,26 @@
+{
+  "patient_id": "FLARE22_FLARE22_Tr_0010",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.189,
+  "snr_after": 29.478,
+  "quality_before": 0.3758,
+  "quality_after": 0.501,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "La stratégie adaptée (normalize_robust_hu avec fenêtrage [-100, 300]) a permis d’atteindre un SNR de 29.48 et une qualité de 0.50, ce qui est satisfaisant sans nécessité de filtrage supplémentaire. Résultat conforme aux cas similaires, normalisation terminée.",
+  "verification_steps": [],
+  "timestamps": "2026-11-14T22:58:50.991792+00:00"
+}
