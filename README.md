@@ -231,3 +231,9 @@ directement depuis l'interface, sans repasser par la ligne de commande.
 ```bash
 streamlit run src/dashboard/app.py
 ```
+
+### Captures d'écran
+
+| Coupes 2D (overlay rein/tumeur) | Vue 3D (rein, tumeur, vessie, prostate) | Rapport patient |
+|---|---|---|
+| ![Coupes 2D](docs/screenshots/coupes_2d.png) | ![Vue 3D](docs/screenshots/vue_3d.png) | ![Rapport patient](docs/screenshots/rapport_patient.png) |
