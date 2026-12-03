@@ -1,0 +1,32 @@
+{
+  "patient_id": "AMOS_amos_0007_degraded_synth_fixed",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.148,
+  "snr_after": 21.279,
+  "quality_before": 0.4847,
+  "quality_after": 0.5009,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300}) -> apply_gaussian_filter({'sigma': 1.0})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "apply_gaussian_filter",
+        "args": {
+          "sigma": 1.0
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : normalisation robuste HU rein ([-100,300]) puis lissage gaussien modéré (sigma=1.0) ; le SNR est passé de 0.15 à 21.3, soit une correction très satisfaisante sur ce cas initialement très bruité.",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T12:46:49.338367+00:00"
+}

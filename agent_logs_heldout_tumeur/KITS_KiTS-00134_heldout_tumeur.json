@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00134_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.368,
+  "snr_after": 3.071,
+  "quality_before": 0.5207,
+  "quality_after": 0.5038,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "La fraction de voxels qui auraient été écrasés par le fenêtrage HU standard du rein était trop élevée (0,37), ce qui le rendait risqué pour ce cas bruyant — j’ai donc appliqué une normalisation par percentiles adaptatifs (0.5-99.5%), ce qui a permis d’obtenir un SNR satisfaisant (>3) sans perte excessive d’information.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T00:44:23.592824+00:00"
+}

@@ -3,8 +3,8 @@ prepare_comparison_agent_vs_statique.py
 =========================================
 Prepare la partie "preprocessing" de l'Exp. 2 du guide (S3.4 : "Impact de
 l'agent adaptatif", comparaison pipeline statique vs pipeline agentique).
-Regenere, pour chaque cas deja traite par l'agent (agent_logs/*.json,
-lot du 2026-11-14), DEUX volumes pretraites :
+Regenere, pour chaque cas deja traite par l'agent (agent_logs/*.json),
+DEUX volumes pretraites :
 
   1. "agent"    : rejoue EXACTEMENT la decision deja prise par l'agent
                   (parameters.tool_calls du log, applique directement via
@@ -24,11 +24,11 @@ dans agent_tools.HU_RANGES) plutot qu'un pipeline volontairement degrade.
 Sans cela, un ecart de Dice mesure ensuite melangerait deux effets
 (normalisation de base vs adaptation fine) au lieu d'isoler le second.
 
-CORRECTION PHASE KiTS (voir Decision 36, prepare_nnunet_phase2.py) : les
-cas KiTS de collecter_cas_reels() (test_Analyze_tools.py) prenaient
-image_paths[0] en aveugle -- meme bug de phase que celui corrige en
-Decision 36. Ce script reutilise la meme regle (preferer la phase 'b',
-arterielle) pour ne pas re-introduire ce biais ici.
+CORRECTION PHASE KiTS (voir prepare_nnunet_phase2.py) : les cas KiTS de
+collecter_cas_reels() (test_Analyze_tools.py) prenaient image_paths[0] en
+aveugle -- meme bug de phase que celui corrige dans prepare_nnunet_phase2.py.
+Ce script reutilise la meme regle (preferer la phase 'b', arterielle) pour
+ne pas re-introduire ce biais ici.
 
 GPU : AUCUN -- ce script ne fait que du pretraitement (filtres image, pas
 de reseau de neurones). L'inference de segmentation (nnU-Net) qui suit,
@@ -76,9 +76,8 @@ def _n_slices(path) -> int:
 
 
 def _kits_image_path(patient: dict) -> Path:
-    """Meme correction qu'en Decision 36 : preferer la phase 'b' (arterielle)
-    si plusieurs phases existent -- image_paths[0] (ordre de decouverte du
-    filesystem) n'est pas fiable."""
+    """Preferer la phase 'b' (arterielle) si plusieurs phases existent --
+    image_paths[0] (ordre de decouverte du filesystem) n'est pas fiable."""
     paths = patient["image_paths"]
     if len(paths) == 1:
         return paths[0]

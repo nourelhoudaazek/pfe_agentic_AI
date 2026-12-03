@@ -153,6 +153,22 @@ def estimate_roi_background_masks(volume: np.ndarray, erosion_iterations: int = 
     == Etape 1 : Seuillage d'Ostu (threshold_Ostu): calculer automatiquement le suil optimal qui sépare 2 classes
     en minimisant variance intra-classe (dispersion interne de la classe):  maximisant variance inter-classes
 
+    Le seuil d'Otsu est calcule sur une version LISSEE (filtre median, noyau 5) du volume --
+    la segmentation ROI/fond (et donc la mesure de signal/bruit qui s'appuie sur ces masques)
+    reste sur le volume ORIGINAL, seul le calcul du SEUIL change de base. Raison : sur un cas
+    reel degrade par un bruit gaussien synthetique controle (std=120 HU), le masque ROI
+    re-estime a chaque appel (voir
+    _build_case_tools dans preprocessing_agent.py, choix delibere pour un autre bug) se
+    corrompt totalement sous ce bruit APRES fenetrage HU etroit : seulement 1,6% de
+    recouvrement avec le vrai rein (181 548 voxels retenus au lieu de 11,67M), car le
+    bruit haute-frequence casse la structure bimodale de l'histogramme dont Otsu a besoin.
+    Verifie sur 12 cas reels : lisser avant Otsu restaure 14-56% de recouvrement sous bruit
+    severe (vs 0,4-2,7% sans lissage) et fait chuter le SNR mesure sur cas degrade de la
+    zone "bon" (5,5-8,6) vers la zone "bruite/intermediaire" (1,6-2,1) -- la ou il doit
+    etre. Verifie aussi que ca NE CASSE RIEN sur 12 cas reels PROPRES (regression) :
+    recouvrement 98,8-99,7% avec le masque non lisse, SNR legerement reduit (~15%) mais
+    reste dans la meme zone "bon" (>3) dans tous les cas testes.
+
     == Etape 2 : Isolation du corps (amélioration -- voir _isolate_body_component) : parmi les
     composantes connexes du masque brut, ne garder QUE le plus grand blob qui ne touche pas les
     bords X/Y de l'image, pour le ROI -- exclut la table de scanner, qui sinon pollue le SNR/la
@@ -185,11 +201,16 @@ def estimate_roi_background_masks(volume: np.ndarray, erosion_iterations: int = 
         empty = np.zeros_like(volume, dtype=bool)
         return empty, empty
 
+    # Seuil calcule sur une version lissee (voir CORRECTIF dans le docstring) --
+    # robuste au bruit haute-frequence, la segmentation resultante est ensuite
+    # appliquee au volume ORIGINAL (raw_roi plus bas), pas au volume lisse.
+    smoothed = ndimage.median_filter(volume, size=5)
+    finite_smoothed = smoothed[np.isfinite(smoothed)]
     try:
-        thresh = threshold_otsu(finite_vals)   #recherche aut. seuil
+        thresh = threshold_otsu(finite_smoothed)   #recherche aut. seuil
     except ValueError:                            #si Otsu échoue => médiane
-        thresh = float(np.median(finite_vals))
-    raw_roi = volume > thresh                     #comparaison volume au seuil=> mask bool de même forme
+        thresh = float(np.median(finite_smoothed))
+    raw_roi = smoothed > thresh                    #comparaison volume LISSE au seuil=> mask bool de même forme
     body_roi = _isolate_body_component(raw_roi)    #exclut la table de scanner (voir docstring ci-dessus)
 
     roi_mask = ndimage.binary_erosion(body_roi, iterations=erosion_iterations)  #rétrécire masque de erosion_iterations voxels (2)
@@ -204,34 +225,65 @@ def estimate_roi_background_masks(volume: np.ndarray, erosion_iterations: int = 
 
 #===== Compute_snr_3d ============
 
-def _compute_snr_3d_impl(volume: np.ndarray, roi_mask: np.ndarray = None, 
+def _estimate_local_noise_std(volume: np.ndarray, roi_mask: np.ndarray, size: int = 3) -> float:
+    """
+    Estime le bruit via le residu d'un filtre median LOCAL dans la ROI
+    elle-meme (tissu), au lieu de l'ecart-type du fond (air). Raison du
+    changement -- bug structurel verifie sur 104 cas reels + degradation
+    synthetique controlee : apres un fenetrage HU (normalize_robust_hu),
+    l'air de fond (~-1000 HU) est TOUJOURS clippe a la borne basse du
+    fenetrage, quelle que soit la severite du bruit reellement present
+    dans l'image (tant qu'elle reste physiquement realiste) -- l'ecart-
+    type du fond s'effondre donc vers ~0 presque systematiquement, ce qui
+    GONFLE artificiellement le SNR (verifie : 98% des cas reels de ce
+    projet tombaient au-dessus du seuil de decision de 20 apres simple
+    fenetrage, quelle que soit leur difficulte reelle d'origine).
+
+    Ce nouvel estimateur est ROBUSTE a cet effet : il mesure le residu
+    haute-frequence (texture) a l'interieur du tissu lui-meme (volume -
+    filtre median local), insensible au clipping du fond. Valide
+    empiriquement (masque ROI FIXE, pas recalcule a chaque bruit -- sinon
+    le seuil d'Otsu peut deriver et confondre la mesure) : avant ET apres
+    fenetrage, ce bruit mesure croit de facon monotone avec un bruit
+    gaussien injecte a severite connue (0/30/60/120/200 HU) -- contrairement
+    a l'ancien std(fond), qui devenait incoherent (0.0, puis des valeurs
+    aberrantes de plusieurs centaines) des que le fenetrage etait applique.
+    """
+    smoothed = ndimage.median_filter(volume, size=size)
+    residual = volume - smoothed
+    return float(residual[roi_mask].std())
+
+
+def _compute_snr_3d_impl(volume: np.ndarray, roi_mask: np.ndarray = None,
                          bg_mask: np.ndarray = None) -> float:
     """
-    SNR = Signal-to-Noise Ratio (rapport moyenne (signal roi) / ecart-type (bruit fond) => ratio simple             
-    SNR en decibels (db) : 20*log10(|moyenne(roi)| / ecart-type(fond))
-    ratio : >20 BON , <10 bruite
+    SNR = Signal-to-Noise Ratio (rapport moyenne (signal roi) / bruit LOCAL
+    dans la ROI -- voir _estimate_local_noise_std pour la justification du
+    changement par rapport a l'ecart-type du fond).
+    Seuils recalibres sur cette nouvelle echelle (12 cas reels propres vs
+    degrades a severite connue) : >3 BON, <1.5 bruite.
+    ANCIENS seuils (>20/<10) INVALIDES sur cette nouvelle echelle -- ne
+    jamais les reutiliser avec cette fonction.
     """
     volume = np.asarray(volume, dtype=np.float64)
     if roi_mask is None or bg_mask is None:
         roi_mask, bg_mask = estimate_roi_background_masks(volume)
 
     signal = volume[roi_mask]
-    noise = volume[bg_mask]
-
-    if signal.size == 0 or noise.size == 0:
+    if signal.size == 0:
         return 0.0
 
-    noise_std = noise.std()
-    if noise_std < 1e-8:  #1e-8 pour protection contre division par uen val quasiment nulle
+    noise_std = _estimate_local_noise_std(volume, roi_mask)
+    if noise_std < 1e-8:  #1e-8 pour protection contre division par une val quasiment nulle
         return 0.0
 
     return float(np.abs(signal.mean()) / noise_std)
-    #return float(20.0 * np.log10(snr_ratio + 1e-8))   #SNR en dB , +1e-8 pour éviter log(0) (indéfini)
 
 @tool
 def compute_snr_3d(volume: np.ndarray) -> float:
     """
-    Calcule le rapport SNR (signal/bruit) 3D ratio simple  (SNR>20 bonne, SNR<10 bruite). ROI/fond estimés automatiquement
+    Calcule le rapport SNR (signal/bruit local dans le tissu) 3D (SNR>3 bonne,
+    SNR<1.5 bruite -- seuils recalibres empiriquement). ROI estime automatiquement.
     """
     return _compute_snr_3d_impl(volume)
 
@@ -258,7 +310,10 @@ def _analyze_image_quality_impl(volume: np.ndarray, roi_mask: np.ndarray = None,
     sharpness = float(np.median(gradient_magnitude))  #la valeur médiane sur tout volume
 
     #Normalisation empirique == à recalibrer les constantes de saturations
-    snr_component = float(np.clip(snr / 20.0, 0.0, 1.0))  #snr>20 (seuil = bon) -> 1.0 parfait (clipping)
+    # Constante recalibree avec le nouveau SNR base sur le bruit
+    # local dans la ROI (ancienne echelle /20.0 invalide, voir _compute_snr_3d_impl) :
+    # mediane observee = 5.46 sur cas propres reels, seuil "bon" = 3 -- /3.0 ici.
+    snr_component = float(np.clip(snr / 3.0, 0.0, 1.0))  #snr>3 (seuil = bon) -> 1.0 parfait (clipping)
     contrast_ref = max(contrast, 1e-6) #1e-6 pour éviter division par 0
     contrast_component = float(np.clip(contrast_ref / (contrast_ref + 50.0), 0.0, 1.0))
     sharpness_component = float(np.clip(sharpness / (sharpness + 10.0), 0.0, 1.0))
@@ -441,6 +496,121 @@ def normalize_mri_zscore(volume: np.ndarray) -> np.ndarray:
     return _normalize_mri_zscore_impl(volume)
 
 
+#===== normalize_percentile_adaptive ============
+# Le fenetrage HU FIXE par organe (meme borne pour tous les cas, normalize_robust_hu) s'est revele
+# fragile sous bruit lourd -- plusieurs cas AMOS22 degrades s'effondrent
+# (Dice rein jusqu'a 0.006) parce que les bornes fixes ne correspondent pas a
+# la phase de contraste/au niveau de bruit REEL de ce cas precis, alors que
+# "brut" (normalisation interne nnU-Net, calibree sur les donnees elles-memes)
+# reste robuste sur les MEMES cas. Cet outil offre une alternative ADAPTATIVE :
+# bornes de clipping calculees sur les percentiles du volume lui-meme plutot
+# qu'un intervalle HU fixe suppose a priori -- a utiliser avec
+# estimate_window_clipping_fraction pour decider QUAND basculer.
+
+def _normalize_percentile_hu_impl(volume: np.ndarray, lo_pct: float = 0.5,
+                                    hi_pct: float = 99.5,
+                                    roi_mask: np.ndarray = None) -> np.ndarray:
+    """
+    Normalisation robuste par percentile : bornes de clipping calculees sur
+    la distribution reelle du volume (pas un intervalle HU fixe par organe).
+    Clip vers [percentile(lo_pct), percentile(hi_pct)] puis rescaling min-max
+    vers [0,1].
+
+    Des bornes percentile calculees sur le VOLUME ENTIER (os + bruit extreme
+    de fond compris) causaient une perte de Dice reelle et reproductible sur
+    AMOS_amos_0006 (rein_droit -0.112 apres nettoyage CCA). Diagnostic : sur
+    ce cas, [lo,hi] global valait
+    [-2287, 630] HU (amplitude ~2917 HU, >7x la fenetre fixe rein de 400 HU)
+    -- le contraste rein/sinus renal (naturellement faible, ~100 HU au
+    niveau du bassinet) se retrouve ecrase dans une bande minuscule de
+    [0,1], exactement dans les coupes ou le Dice s'effondre (27-36% de
+    faux negatifs, coupes Z 57-66, contre <6% ailleurs sur le meme rein).
+    Si `roi_mask` est fourni, les percentiles sont calcules SEULEMENT sur
+    la ROI (corps/tissu) -- resserre l'amplitude (1666 HU vs 2917 sur ce
+    cas, verifie empiriquement) en excluant l'air de fond, mais reste plus
+    large que la fenetre fixe (l'os dans la ROI continue a tirer les bornes
+    vers l'exterieur) : attenue le probleme sans l'eliminer completement.
+    Repli (roi_mask=None) sur le volume entier, pour compatibilite avec les
+    appels existants qui ne passent pas de masque.
+    """
+    volume = np.asarray(volume, dtype=np.float64)
+    if roi_mask is not None and roi_mask.any():
+        values = volume[roi_mask]
+        finite = values[np.isfinite(values)]
+    else:
+        finite = volume[np.isfinite(volume)]
+    if finite.size == 0:
+        return np.zeros_like(volume, dtype=np.float64)
+    lo, hi = np.percentile(finite, [lo_pct, hi_pct])
+    clipped = np.clip(volume, lo, hi)
+    denom = max(hi - lo, 1e-8)
+    return (clipped - lo) / denom
+
+@tool
+def normalize_percentile_adaptive(volume: np.ndarray, lo_pct: float = 0.5,
+                                    hi_pct: float = 99.5) -> np.ndarray:
+    """
+    Normalise un volume CT par percentile adaptatif (alternative robuste au
+    fenetrage HU fixe normalize_robust_hu) : clip aux percentiles
+    [lo_pct, hi_pct] du volume lui-meme, puis min-max vers [0,1]. S'adapte
+    automatiquement a la phase de contraste et au bruit reels de CE cas, au
+    lieu d'un intervalle fige par organe.
+    """
+    return _normalize_percentile_hu_impl(volume, lo_pct, hi_pct)
+
+
+#===== estimate_window_clipping_fraction ============
+
+def _estimate_window_clipping_fraction_impl(volume: np.ndarray, hu_min: float,
+                                              hu_max: float,
+                                              roi_mask: np.ndarray = None) -> float:
+    """
+    Fraction des voxels qui tombent EN DEHORS de [hu_min, hu_max] -- et
+    seraient donc ecrases aux bornes 0.0/1.0 par normalize_robust_hu. Une
+    fraction elevee signale que le fenetrage fixe envisage ne correspond pas
+    a ce cas precis (bruit, phase de contraste atypique) et qu'une
+    normalisation adaptative (normalize_percentile_adaptive) serait plus sure.
+
+    Une version anterieure calculait cette fraction sur le VOLUME ENTIER,
+    air de fond compris. Sur un CT
+    abdominal, le fond (air, ~-1000 HU, souvent 60-80% du volume) tombe
+    quasi-toujours hors de la fenetre HU du rein (-100,300) -- la fraction
+    mesuree etait donc dominee par la proportion d'air dans le champ de vue,
+    pas par la severite reelle du bruit/decalage de contraste DANS le rein.
+    Verifie empiriquement (rerun agent reel GPT-4.1, 17 cas degrades
+    synthetiquement) : avec le calcul pleine-volume, l'agent choisit
+    la MEME strategie (normalize_percentile_adaptive) sur 17/17 cas, y
+    compris AMOS_amos_0009 qui n'avait pas besoin de correction -- preuve que
+    le diagnostic ne discriminait pas. Si `roi_mask` est fourni, la fraction
+    est restreinte aux voxels de la ROI (corps/tissu, voir
+    estimate_roi_background_masks) -- sensible au VRAI decalage de contraste
+    du rein, insensible a la proportion d'air dans le champ de vue. Repli
+    (roi_mask=None ou vide) sur le volume entier, pour compatibilite avec les
+    appels existants (tests) qui ne passent pas de masque.
+    """
+    volume = np.asarray(volume, dtype=np.float64)
+    if roi_mask is not None and roi_mask.any():
+        values = volume[roi_mask]
+        finite = values[np.isfinite(values)]
+    else:
+        finite = volume[np.isfinite(volume)]
+    if finite.size == 0:
+        return 0.0
+    out_of_range = (finite < hu_min) | (finite > hu_max)
+    return float(out_of_range.mean())
+
+@tool
+def estimate_window_clipping_fraction(volume: np.ndarray, hu_min: float, hu_max: float) -> float:
+    """
+    Calcule la fraction de voxels qui seraient ecrases (clippes aux bornes)
+    par un fenetrage HU [hu_min, hu_max]. A appeler AVANT normalize_robust_hu
+    pour decider si le fenetrage fixe standard convient a ce cas, ou s'il
+    faut preferer normalize_percentile_adaptive. Fraction > 0.15-0.20 :
+    fenetrage fixe risque, preferer l'alternative adaptative.
+    """
+    return _estimate_window_clipping_fraction_impl(volume, hu_min, hu_max)
+
+
 #All tools nécessaire pour processing pour l'importer et transmet à l'agent
 ALL_TOOLS = [
     analyze_image_quality,
@@ -450,6 +620,8 @@ ALL_TOOLS = [
     apply_gaussian_filter,
     normalize_robust_hu,
     normalize_mri_zscore,
+    normalize_percentile_adaptive,
+    estimate_window_clipping_fraction,
 ]
 
 
@@ -548,7 +720,7 @@ def reflexion_loop(volume: np.ndarray, strategies: list,
 
     startegies : liste de tuples (nom: str, fonction: callable)
 
-    NOTE (2026-11-15) : les masques ROI/fond sont RECALCULES a chaque tentative, sur le volume
+    NOTE : les masques ROI/fond sont RECALCULES a chaque tentative, sur le volume
     CORRIGE par cette tentative (pas figes depuis le volume brut d'origine). Meme correctif que
     _build_case_tools() dans preprocessing_agent.py, pour la meme raison documentee la-bas : des
     masques figes (calcules avant tout clipping HU) cassent normalize_robust_hu sur une majorite

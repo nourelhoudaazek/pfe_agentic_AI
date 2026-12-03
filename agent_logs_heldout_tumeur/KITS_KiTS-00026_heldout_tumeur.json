@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00026_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.169,
+  "snr_after": 3.317,
+  "quality_before": 0.4889,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "La fenêtre HU standard pour le rein risquait d'écraser 31% du signal sur ce cas (fraction_clippée=0.31), j'ai donc employé la normalisation par percentiles adaptatifs (0.5-99.5%), ce qui a permis d'obtenir un SNR >3 sans perte majeure d'information : prétraitement adapté et résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-12-02T21:15:51.133508+00:00"
+}

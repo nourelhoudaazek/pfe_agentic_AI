@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0078_heldout38",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.079,
+  "snr_after": 4.368,
+  "quality_before": 0.4816,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le fenêtrage HU fixe sur les reins aurait écrasé plus de 30% du tissu (fraction clipée 0.30) : une normalisation adaptative par percentiles (0.5-99.5%) a donc été appliquée, ce qui a permis d’obtenir un SNR excellent (>4). Résultat : normalisation adaptative efficace sans perte excessive d'information anatomique.",
+  "verification_steps": [],
+  "timestamps": "2026-11-26T23:14:38.386265+00:00"
+}

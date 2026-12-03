@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00040",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.349,
+  "snr_after": 22.271,
+  "quality_before": 0.3842,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Cas CT rein très bruité initialement (SNR=0.35). Application du fenêtrage rein (normalize_robust_hu[-100,300]) : SNR corrigé=22.3, quality_score attendu à ce stade (0.50, avec SNR très satisfaisant). Stratégie efficace, volume prêt pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-24T21:53:55.990513+00:00"
+}

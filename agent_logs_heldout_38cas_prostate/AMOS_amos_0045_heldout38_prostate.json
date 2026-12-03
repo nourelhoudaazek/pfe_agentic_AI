@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0045_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.105,
+  "snr_after": 3.449,
+  "quality_before": 0.475,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "SNR initial très bas (0.11), analyse du fenêtrage standard [-50, 200] montre une fraction clipée à 51% (risque élevé d'écraser des tissus), j'ai donc appliqué une normalisation adaptative par percentiles (0.5–99.5) ; le SNR corrigé atteint 3.45, correction validée.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T18:43:47.518983+00:00"
+}

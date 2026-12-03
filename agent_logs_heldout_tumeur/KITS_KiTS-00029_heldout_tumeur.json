@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00029_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.063,
+  "snr_after": 4.033,
+  "quality_before": 0.4709,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Imagerie CT rein, initialement très bruitée (SNR=0.06) : le fenêtrage HU classique écrasait 34% du tissu (fraction_clippee=0.34), donc une normalisation adaptative par percentiles (0.5/99.5) a été appliquée, rétablissant un SNR=4.0. Résultat satisfaisant, stratégie adaptée à ce cas bruité et atypique.",
+  "verification_steps": [],
+  "timestamps": "2026-12-02T21:22:51.924940+00:00"
+}

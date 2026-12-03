@@ -1,0 +1,32 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0006_degraded_synth_fixed",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.141,
+  "snr_after": 24.787,
+  "quality_before": 0.4838,
+  "quality_after": 0.501,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300}) -> apply_gaussian_filter({'sigma': 1.0})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "apply_gaussian_filter",
+        "args": {
+          "sigma": 1.0
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : normalisation HU adaptée au rein puis lissage gaussien modéré (σ=1.0) ; le SNR est fortement amélioré et la qualité finale est satisfaisante pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T13:41:14.373505+00:00"
+}

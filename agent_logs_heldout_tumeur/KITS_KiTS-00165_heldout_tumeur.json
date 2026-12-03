@@ -1,0 +1,35 @@
+{
+  "patient_id": "KITS_KiTS-00165_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.146,
+  "snr_after": 3.098,
+  "quality_before": 0.4845,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Analyse : ce scanner rénal CT présentait un SNR très bas (0.15) avec un artefact métallique léger et une fraction de voxels écrasés par le fenêtrage standard assez élevée (36%), rendant le fenêtrage HU fixe risqué. J'ai donc appliqué une normalisation par percentile adaptatif (0.5-99.5), ce qui a permis d'atteindre un SNR>3. Stratégie retenue : normalisation par percentile adaptatif, résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T01:57:15.222618+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0041_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.373,
+  "snr_after": 3.489,
+  "quality_before": 0.5219,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le scan (CT vessie) était très bruité en imagerie brute (SNR=0.37) et la fraction de voxels qui auraient été écrasés par le fenêtrage HU standard (-50,250) était élevée (41%) — ce qui rend ce fenêtrage risqué. J’ai donc utilisé une normalisation adaptative par percentile (0.5-99.5 %), permettant de restaurer un SNR excellent (3.49) et un volume prêt pour la segmentation, sans perte majeure d’information tissulaire.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T10:16:31.215956+00:00"
+}

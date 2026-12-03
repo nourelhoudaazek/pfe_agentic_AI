@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0078_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.079,
+  "snr_after": 4.368,
+  "quality_before": 0.4816,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Volume initial très bruité (SNR=0.08), sans artefact métallique, vessie bien remplie. Fraction de voxels qui auraient été écrasés par un fenêtrage HU standard (-50,250) élevée (0.44), ce qui expose à une perte d'information ; j'ai donc appliqué une normalisation percentile adaptative (0.5–99.5). Le SNR final atteint 4.37, signalant une qualité désormais satisfaisante pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T03:58:44.003742+00:00"
+}

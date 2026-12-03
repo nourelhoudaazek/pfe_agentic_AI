@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00037",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.296,
+  "snr_after": 29.885,
+  "quality_before": 0.374,
+  "quality_after": 0.5009,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Le volume est très bruité en entrée (SNR = 0.3) sans artefact métallique signalé ; j'ai appliqué une normalisation robuste (HU [-100, 300]) adaptée au rein. La qualité post-correction est satisfaisante (SNR = 29.9, quality_score = 0.50). Stratégie : normalisation HU ciblée sur le rein, résultat correct dès la première action.",
+  "verification_steps": [],
+  "timestamps": "2026-11-24T21:50:52.647134+00:00"
+}

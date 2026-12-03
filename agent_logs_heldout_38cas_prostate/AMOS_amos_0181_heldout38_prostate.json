@@ -1,0 +1,35 @@
+{
+  "patient_id": "AMOS_amos_0181_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 5.336,
+  "snr_after": 10.759,
+  "quality_before": 0.9669,
+  "quality_after": 0.503,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "La fenetre HU standard (-50, 200) aurait ecrasé 84.8% du tissu, donc stratégie adaptée : normalisation percentile adaptive (0.5-99.5 percentiles). Résultat : normalisation efficace avec SNR final élevé (10.8) et qualité adaptée pour la segmentation prostate (aucune correction supplémentaire nécessaire).",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T20:57:26.425954+00:00"
+}

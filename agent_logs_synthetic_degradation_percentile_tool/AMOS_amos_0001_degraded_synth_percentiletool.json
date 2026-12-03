@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0001_degraded_synth_percentiletool",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.139,
+  "snr_after": 10.686,
+  "quality_before": 0.4816,
+  "quality_after": 0.5033,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "La fenetre HU standard pour le rein aurait ecrasé plus de 80% de l'image (fraction_clippee=0.81) — j'ai donc appliqué une normalisation adaptative par percentiles (0.5-99.5), ce qui a permis de relever le SNR à 10.7, très satisfaisant. Cas bruité initialement, normalisé avec succès via l'alternative percentile.",
+  "verification_steps": [],
+  "timestamps": "2026-11-26T10:28:05.294915+00:00"
+}

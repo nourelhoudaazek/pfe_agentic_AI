@@ -1,0 +1,35 @@
+{
+  "patient_id": "AMOS_amos_0410_heldout38",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.175,
+  "snr_after": 3.412,
+  "quality_before": 0.4887,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le fenêtrage HU standard du rein aurait écrasé 28% du signal de ce cas (fraction_clippee=0.28), donc une normalisation percentiles adaptative a été préférée : le SNR est monté à 3.41 avec un quality_score adéquat. Stratégie : normalisation percentiles adaptative (0.5–99.5%) sur ce CT bruyant avec artefact métallique mild, résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T03:35:35.608194+00:00"
+}

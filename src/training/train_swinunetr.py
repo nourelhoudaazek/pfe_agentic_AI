@@ -48,7 +48,7 @@ CKPT_DIR = REPO_ROOT / "results" / "swinunetr"
 NUM_CLASSES = 16  # background + 15 organes (dataset.json) -- le guide donne 5 a titre d'exemple generique
 
 # PATCH_SIZE : le guide (§4.3.2) specifie 128^3, mais teste empiriquement sur la VRAM
-# locale (RTX 4050, 6.4 Go) le 2026-11-15 : a 128^3 + feature_size=48 (valeur du guide),
+# locale (RTX 4050, 6.4 Go) : a 128^3 + feature_size=48 (valeur du guide),
 # le modele depasse la VRAM dediee (9.06 Go mesures) et bascule sur la memoire partagee
 # Windows (tres lente -- 95s pour UN SEUL pas forward+backward, impraticable pour un
 # entrainement reel). Reduit a 96^3 (feature_size=48 du guide CONSERVE -- c'est le patch
@@ -80,7 +80,7 @@ def split_train_val(data: list, val_fraction: float = 0.2):
 
 
 class SimpleCachedDataset(torch.utils.data.Dataset):
-    """Remplace monai.data.PersistentDataset (2026-11-15) : ce dernier ecrit son cache via
+    """Remplace monai.data.PersistentDataset : ce dernier ecrit son cache via
     tempfile.TemporaryDirectory() + renommage, ce qui s'est revele PEU FIABLE sous Windows --
     un meme cas (meme hash de fichier) a declenche a repetition un RuntimeError lors de
     l'ecriture puis un blocage (process vivant mais plus aucune progression, checkpoint fige
@@ -111,7 +111,7 @@ class SimpleCachedDataset(torch.utils.data.Dataset):
 
 def build_deterministic_transforms() -> Compose:
     """Partie COUTEUSE et IDENTIQUE a chaque epoque (chargement NIfTI, reorientation,
-    resampling 1mm isotrope) -- mesuree empiriquement a ~16-34s/cas (2026-11-15), bien
+    resampling 1mm isotrope) -- mesuree empiriquement a ~16-34s/cas, bien
     plus lente que le pas GPU lui-meme (~3.4s). Isolee ici pour etre mise en cache sur
     disque une seule fois via PersistentDataset (voir train()), au lieu d'etre refaite a
     chaque epoque pour chaque cas -- optimisation standard MONAI, necessaire vu le volume
@@ -145,8 +145,8 @@ def build_random_transforms(train: bool) -> Compose:
                                     pos=1, neg=1, num_samples=1, image_key="image"),
             RandFlipd(keys=keys, prob=0.5, spatial_axis=0),
             RandRotate90d(keys=keys, prob=0.5, max_k=3),
-            # AJOUTES 2026-11-21 (voir Decision 37 du journal) : le guide S3.3.2 demande
-            # elastic deformation + gamma correction (manquantes jusqu'ici). Mixup NON
+            # Le guide S3.3.2 demande elastic deformation + gamma correction.
+            # Mixup NON
             # ajoute : necessite >=2 echantillons par batch pour melanger deux cas, or
             # batch_size=1 est une contrainte VRAM dure (RTX 4050 6 Go) -- documente
             # comme limite assumee plutot que simule artificiellement.
@@ -171,7 +171,7 @@ def build_transforms(train: bool) -> Compose:
 
 
 def build_model(device: torch.device) -> SwinUNETR:
-    # NOTE (2026-11-15) : la signature SwinUNETR de MONAI 1.6.0 n'accepte plus
+    # NOTE : la signature SwinUNETR de MONAI 1.6.0 n'accepte plus
     # `img_size` (version utilisee par le guide, plus ancienne) -- l'architecture est
     # desormais entierement convolutive/dynamique, la taille d'entree est determinee
     # au moment du forward (doit juste etre divisible par les facteurs de downsampling).
@@ -183,7 +183,7 @@ def build_model(device: torch.device) -> SwinUNETR:
 
 def load_pretrained_backbone(model: SwinUNETR, checkpoint_path: Path) -> None:
     """Charge l'encodeur Swin + le decodeur CNN depuis un modele SwinUNETR deja
-    entraine (officiel MONAI, BTCV, feature_size=48 -- voir Decision 37 du journal) --
+    entraine (officiel MONAI, BTCV, feature_size=48) --
     SAUF la couche de sortie finale ('out.*'), qui depend du nombre de classes
     (14 pour BTCV officiel vs 16 ici) et serait donc incompatible en forme.
     Equivalent pour SwinUNETR de ce que nnU-Net fait nativement avec
@@ -216,8 +216,8 @@ def load_ssl_pretrained_backbone(model: SwinUNETR, checkpoint_path: Path) -> Non
     (model_swinvit.pt, papier Tang et al. CVPR 2022 -- Project-MONAI/
     MONAI-extra-test-data, release 0.8.1) -- c'est le pre-entrainement
     auto-supervise (reconstruction d'images masquees, contrastif) demande par
-    le guide S3.3.2, different du checkpoint supervise BTCV deja utilise en
-    Decision 37 (qui transferait encodeur+decodeur). Ce checkpoint SSL ne
+    le guide S3.3.2, different du checkpoint supervise BTCV (load_pretrained_backbone,
+    qui transfere encodeur+decodeur). Ce checkpoint SSL ne
     contient QUE l'encodeur (pretextes de reconstruction/rotation/contrastif,
     pas de decodeur de segmentation) -- verifie empiriquement : 134 tenseurs,
     prefixe 'module.' (DistributedDataParallel), dont 'rotation_head.*' /
@@ -305,7 +305,7 @@ def _dice_sans_onehot(pred_labels: torch.Tensor, true_labels: torch.Tensor, num_
     """Dice moyen (classes 1..num_classes-1, fond exclu) calcule via des masques booleens
     PAR CLASSE, sans jamais materialiser de tenseur one-hot complet.
 
-    NOTE (2026-11-15) : la version precedente utilisait AsDiscrete(to_onehot=...) +
+    NOTE : une version precedente utilisait AsDiscrete(to_onehot=...) +
     DiceMetric -- sur un volume de validation a pleine resolution (potentiellement
     300x400x400+), le one-hot a 16 canaux en float32 demande plusieurs Go d'un coup
     (5.48 Go mesures empiriquement) et depasse la RAM disponible (CPU, pas GPU cette
@@ -339,7 +339,7 @@ def validate(model, val_loader, device, roi_size=PATCH_SIZE):
             # autocast necessaire ici aussi : les images mises en cache sont en float16
             # (voir build_deterministic_transforms) alors que les poids du modele sont en
             # float32 -- sans autocast, conv3d refuse le melange de types (RuntimeError).
-            # device=cpu (2026-11-15) : sliding_window_inference RECONSTRUIT par defaut le
+            # device=cpu : sliding_window_inference RECONSTRUIT par defaut le
             # volume de sortie complet (16 canaux, taille originale potentiellement
             # 300x400x400+) SUR LE GPU avant de le renvoyer -- CUDA OutOfMemoryError
             # confirme empiriquement (7.67 Go demandes sur 6 Go). Chaque fenetre glissante
@@ -373,9 +373,8 @@ def train(epochs: int, val_every: int, device: torch.device,
                                       cache_dir=CACHE_DIR / "val")
     train_ds = Dataset(data=train_cached, transform=build_random_transforms(train=True))
     val_ds = Dataset(data=val_cached, transform=build_random_transforms(train=False))
-    # num_workers=1 (pas plus) : num_workers=4 a cause un RuntimeError CPU OOM (2026-11-15,
-    # ~2.6 Go demandes d'un coup par Spacingd/affine_grid_generator) -- MEME PATTERN deja
-    # rencontre deux fois sur ce projet (Decision 6, local ; Decision 10/11, Kaggle) :
+    # num_workers=1 (pas plus) : num_workers=4 a cause un RuntimeError CPU OOM
+    # (~2.6 Go demandes d'un coup par Spacingd/affine_grid_generator) --
     # charger/resampler plusieurs volumes CT 3D complets EN PARALLELE sature la RAM (15.7 Go
     # ici), meme avec un nombre de workers modeste. Lecon identique appliquee : un seul
     # worker, sequentiel pour le chargement (le GPU, lui, reste bien en dessous de sa
@@ -403,7 +402,7 @@ def train(epochs: int, val_every: int, device: torch.device,
         print(f"Checkpoint repris -- epoque {start_epoch}, meilleur Dice jusqu'ici {best_dice:.4f}", flush=True)
     elif pretrained_backbone is not None:
         # Chargement UNIQUEMENT au tout premier demarrage (pas de checkpoint_latest.pth
-        # encore) -- voir load_pretrained_backbone() et Decision 37 du journal.
+        # encore) -- voir load_pretrained_backbone().
         load_pretrained_backbone(model, pretrained_backbone)
     elif ssl_backbone is not None:
         # Alternative au checkpoint supervise BTCV : le vrai pre-entrainement SSL
@@ -412,8 +411,7 @@ def train(epochs: int, val_every: int, device: torch.device,
 
     for epoch in range(start_epoch, epochs):
         # Decroissance polynomiale du learning rate (meme formule que nnU-Net :
-        # lr = lr_initial * (1 - epoch/epochs)^0.9), AJOUTEE 2026-11-20 -- absente
-        # jusqu'ici, ce qui laissait le LR fixe a 1e-4 tout au long de
+        # lr = lr_initial * (1 - epoch/epochs)^0.9) -- un LR fixe a 1e-4 tout au long de
         # l'entrainement et causait des oscillations du Dice de validation en
         # fin d'entrainement (le modele ne pouvait pas affiner finement). Calcul
         # pur fonction de (epoch, epochs) -- pas d'etat de scheduler a restaurer,
@@ -438,7 +436,7 @@ def train(epochs: int, val_every: int, device: torch.device,
             labels1 = batch1["label"].to(device).long()  # one_hot interne a DiceCELoss exige int64
 
             # Mixup (guide S3.3.2) -- non implementable avec un batch litteral >1
-            # (VRAM, voir Decision 37) : on melange plutot DEUX echantillons
+            # (contrainte VRAM) : on melange plutot DEUX echantillons
             # batch_size=1 consecutifs directement (lambda*img1 + (1-lambda)*img2,
             # loss = lambda*L(out,y1) + (1-lambda)*L(out,y2)), mathematiquement
             # equivalent au mixup standard, sans augmenter la taille du tenseur
@@ -480,11 +478,11 @@ def train(epochs: int, val_every: int, device: torch.device,
             scaler.update()
             optimizer.zero_grad()
         epoch_loss /= max(1, n_steps)
-        # flush=True sur tous les print() de cette boucle (ajoute suite a un
-        # incident -- voir Decision 41) : stdout redirige vers un fichier (pas
-        # un terminal) est bufferise plus agressivement par Python, ce qui a
-        # deja fait croire a un blocage alors que l'entrainement progressait
-        # normalement (seul l'AFFICHAGE etait gele, pas le calcul).
+        # flush=True sur tous les print() de cette boucle : stdout redirige
+        # vers un fichier (pas un terminal) est bufferise plus agressivement
+        # par Python, ce qui peut faire croire a un blocage alors que
+        # l'entrainement progresse normalement (seul l'AFFICHAGE est gele,
+        # pas le calcul).
         print(f"[Epoque {epoch + 1}/{epochs}] loss={epoch_loss:.4f} lr={current_lr:.6f} -- "
               f"{(time.time() - t0) / 60:.1f} min", flush=True)
 
@@ -492,12 +490,26 @@ def train(epochs: int, val_every: int, device: torch.device,
                     "epoch": epoch, "best_dice": best_dice}, ckpt_path)
 
         if (epoch + 1) % val_every == 0 or epoch == epochs - 1:
-            dice = validate(model, val_loader, device)
-            print(f"  Dice validation : {dice:.4f}", flush=True)
-            if dice > best_dice:
-                best_dice = dice
-                torch.save({"model": model.state_dict(), "epoch": epoch, "dice": dice}, best_path)
-                print(f"  Nouveau meilleur modele sauvegarde ({best_path})", flush=True)
+            # try/except ajoute suite a 2 crashs GPU distincts (OOM puis
+            # CUDNN_STATUS_EXECUTION_FAILED) survenus tous les deux DANS
+            # sliding_window_inference pendant validate(), jamais pendant
+            # l'entrainement -- carte 6 Go VRAM sous-dimensionnee pour cette
+            # operation precise. Le checkpoint epoque courante est deja
+            # sauvegarde (ligne au-dessus) donc rien n'est perdu si la
+            # validation echoue : on vide le cache CUDA et on continue
+            # l'entrainement plutot que de tout arreter pour une erreur
+            # transitoire au niveau de la validation seule.
+            try:
+                dice = validate(model, val_loader, device)
+                print(f"  Dice validation : {dice:.4f}", flush=True)
+                if dice > best_dice:
+                    best_dice = dice
+                    torch.save({"model": model.state_dict(), "epoch": epoch, "dice": dice}, best_path)
+                    print(f"  Nouveau meilleur modele sauvegarde ({best_path})", flush=True)
+            except RuntimeError as e:
+                print(f"  Validation echouee (erreur GPU transitoire, entrainement non affecte) : {e}",
+                      flush=True)
+                torch.cuda.empty_cache()
 
 
 def main():

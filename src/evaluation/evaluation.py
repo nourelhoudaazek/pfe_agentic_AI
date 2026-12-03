@@ -32,43 +32,60 @@ import torch
 from monai.metrics import DiceMetric, HausdorffDistanceMetric, SurfaceDistanceMetric
 
 
-def _one_hot(mask: np.ndarray, class_ids: list[int]) -> torch.Tensor:
-    """(X,Y,Z) int -> (1, n_classes, X,Y,Z) float, une couche binaire par classe."""
-    layers = [(mask == c).astype(np.float32) for c in class_ids]
-    return torch.from_numpy(np.stack(layers, axis=0)).unsqueeze(0)
+def _one_hot_single(mask: np.ndarray, c: int) -> torch.Tensor:
+    """(X,Y,Z) int -> (1, 1, X,Y,Z) float, UNE SEULE classe a la fois.
+
+    Une version precedente empilait les N classes en
+    un seul tenseur (1, N, X,Y,Z) -- sur un dataset a 15 classes (multi-organe,
+    Dataset001), un volume CT a pleine resolution (ex. 512x512x317) demande
+    alors ~4.6 Go d'un coup (N x volume x 4 octets, float32), ce qui a cause
+    un crash memoire repete (numpy._core._exceptions._ArrayMemoryError) MEME
+    en executant evaluation.py seul (aucune autre tache en parallele). Cette
+    version ne construit jamais plus qu'UN SEUL canal a la fois (~300 Mo pour
+    le meme volume) -- ~15x moins de memoire de pic, peu importe le nombre de
+    classes evaluees."""
+    layer = (mask == c).astype(np.float32)
+    return torch.from_numpy(layer).unsqueeze(0).unsqueeze(0)
 
 
 def compute_case_metrics(pred_path: Path, gt_path: Path, class_ids: list[int],
                           class_names: dict[int, str] | None = None) -> dict:
-    """Calcule Dice/HD95/ASD pour un cas, une entree par classe.
-    Retourne un dict plat {"<nom_classe>_Dice": ..., "<nom_classe>_HD95": ..., ...}."""
+    """Calcule Dice/HD95/ASD pour un cas, une classe a la fois (voir
+    _one_hot_single -- evite de materialiser toutes les classes en memoire
+    simultanement). Retourne un dict plat {"<nom_classe>_Dice": ..., ...}."""
     class_names = class_names or {c: str(c) for c in class_ids}
 
     pred_nii = nib.load(str(pred_path))
     gt_nii = nib.load(str(gt_path))
     pred = np.asarray(pred_nii.dataobj).astype(np.int16)
     gt = np.asarray(gt_nii.dataobj).astype(np.int16)
-    spacing = [abs(float(x)) for x in np.diag(gt_nii.affine)[:3]]
+    # Norme de chaque colonne de l'affine (pas np.diag) : donne le vrai
+    # espacement physique par axe voxel meme si l'affine n'est pas purement
+    # diagonale (permutation/rotation d'axes) -- identique a np.diag pour une
+    # affine diagonale (verifie sur 30 cas reels Dataset001/002, 0 ecart),
+    # mais correct aussi dans le cas general. Coherent avec le meme correctif
+    # applique a feature_extraction.py.
+    spacing = [float(np.linalg.norm(gt_nii.affine[:3, i])) for i in range(3)]
 
-    pred_oh = _one_hot(pred, class_ids)
-    gt_oh = _one_hot(gt, class_ids)
-
-    # include_background=True : chaque canal de pred_oh/gt_oh est deja une
-    # classe d'interet (rein, tumeur, ...), PAS un vrai canal de fond -- avec
-    # include_background=False, MONAI suppose que le canal 0 est le fond et
-    # le retire silencieusement du resultat (decale tous les indices).
-    dice = DiceMetric(include_background=True, reduction="none")(pred_oh, gt_oh)
-    hd95 = HausdorffDistanceMetric(include_background=True, percentile=95, reduction="none")(
-        pred_oh, gt_oh, spacing=spacing)
-    asd = SurfaceDistanceMetric(include_background=True, symmetric=True, reduction="none")(
-        pred_oh, gt_oh, spacing=spacing)
+    dice_metric = DiceMetric(include_background=True, reduction="none")
+    hd95_metric = HausdorffDistanceMetric(include_background=True, percentile=95, reduction="none")
+    asd_metric = SurfaceDistanceMetric(include_background=True, symmetric=True, reduction="none")
 
     row = {}
-    for i, c in enumerate(class_ids):
+    for c in class_ids:
+        pred_oh = _one_hot_single(pred, c)
+        gt_oh = _one_hot_single(gt, c)
+
         name = class_names[c]
-        row[f"{name}_Dice"] = float(dice[0, i])
-        row[f"{name}_HD95_mm"] = float(hd95[0, i])
-        row[f"{name}_ASD_mm"] = float(asd[0, i])
+        row[f"{name}_Dice"] = float(dice_metric(pred_oh, gt_oh)[0, 0])
+        row[f"{name}_HD95_mm"] = float(hd95_metric(pred_oh, gt_oh, spacing=spacing)[0, 0])
+        row[f"{name}_ASD_mm"] = float(asd_metric(pred_oh, gt_oh, spacing=spacing)[0, 0])
+        # reset() : les objets metric MONAI accumulent un buffer interne a
+        # chaque appel (pour un .aggregate() final qu'on n'utilise pas ici) --
+        # sans reset, ce buffer grossirait sans fin sur toute l'evaluation
+        # (tous cas x toutes classes).
+        dice_metric.reset(); hd95_metric.reset(); asd_metric.reset()
+        del pred_oh, gt_oh
     return row
 
 

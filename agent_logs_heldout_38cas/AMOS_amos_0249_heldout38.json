@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0249_heldout38",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.406,
+  "snr_after": 3.263,
+  "quality_before": 0.529,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le SNR initial très bas (0.41) indiquait une image bruitée, et la fraction de voxels qui aurait été écrasée par le fenêtrage HU fixe (-100,300) dépassait le seuil de sécurité (0.26 > 0.20), ce qui rendait cette option risquée ; j’ai donc appliqué la normalisation adaptative par percentiles, qui a permis d’atteindre un SNR satisfaisant (3.26). Stratégie : normalisation percentile adaptative, sans filtre supplémentaire.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T01:35:46.650540+00:00"
+}

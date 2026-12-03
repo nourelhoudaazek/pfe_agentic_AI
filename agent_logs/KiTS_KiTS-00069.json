@@ -1,0 +1,28 @@
+{
+  "patient_id": "KiTS_KiTS-00069",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_severe"
+  ],
+  "snr_before": 0.375,
+  "snr_after": 28.491,
+  "quality_before": 0.3933,
+  "quality_after": 0.5014,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage HU resserré spécifique au rein ([-100, 300]) en raison de l’artefact métallique sévère et du bruit initial ; le SNR atteint 28.5 après correction et la qualité est satisfaisante.",
+  "verification_steps": [],
+  "timestamps": "2026-11-24T22:41:41.264842+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0019_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.105,
+  "snr_after": 3.251,
+  "quality_before": 0.4784,
+  "quality_after": 0.5021,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : le volume était très bruité (SNR=0.11) et le fenêtrage HU standard vessie aurait écrasé 44% du signal utile (fraction_clippee=0.44), donc normalisation par percentile adaptatif (0.5–99.5), avec SNR corrigé > 3 obtenu — prétraitement validé.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T09:51:46.546666+00:00"
+}

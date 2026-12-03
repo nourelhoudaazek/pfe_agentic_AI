@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0013_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.115,
+  "snr_after": 3.338,
+  "quality_before": 0.4802,
+  "quality_after": 0.5011,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le scan était initialement très bruité (SNR=0.12), avec une forte part de voxels (43.5%) qui auraient été écrasés par le fenêtrage HU fixe classique pour la vessie ; j’ai donc appliqué une normalisation adaptative par percentiles (0.5-99.5), ce qui a permis d’obtenir un SNR>3 et une qualité corrigée satisfaisante pour la segmentation. \n\nRésumé décision clinique : Normalisation percentiles adaptatifs utilisée en raison d’un risque de clipping élevé, avec amélioration nette du SNR (3.34) après correction.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T09:43:50.715357+00:00"
+}

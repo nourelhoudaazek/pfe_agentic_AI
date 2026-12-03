@@ -1,0 +1,32 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0008_degraded_synth_fixed",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.108,
+  "snr_after": 23.639,
+  "quality_before": 0.4791,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300}) -> apply_gaussian_filter({'sigma': 1.0})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "apply_gaussian_filter",
+        "args": {
+          "sigma": 1.0
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage HU rein (-100, 300) suivi d’un lissage gaussien modéré (sigma=1.0) ; résultat final satisfaisant (SNR=23.6).",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T13:57:29.236834+00:00"
+}

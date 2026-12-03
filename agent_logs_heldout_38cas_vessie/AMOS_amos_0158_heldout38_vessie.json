@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0158_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.122,
+  "snr_after": 5.294,
+  "quality_before": 0.4882,
+  "quality_after": 0.5012,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Cas CT vessie fortement bruité et fraction de voxels écrasés par le fenêtrage HU fixe élevée (0.42) : normalisation par percentiles adaptatifs (0.5-99.5) appliquée, SNR corrigé à 5.3. Stratégie adaptée au contexte, résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T04:50:05.321921+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0032_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.081,
+  "snr_after": 3.39,
+  "quality_before": 0.4735,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Qualité initiale très bruitée (SNR=0.08). Fenêtrage HU standard risquait d’écraser 50% du tissu (fraction_clippee=0.505) : j’ai donc appliqué une normalisation percentile adaptative (0.5-99.5%), qui a permis d’obtenir un SNR élevé (3.39) ; la stratégie adaptative est donc efficace et adaptée pour ce cas CT prostate très bruité.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T02:15:47.574992+00:00"
+}

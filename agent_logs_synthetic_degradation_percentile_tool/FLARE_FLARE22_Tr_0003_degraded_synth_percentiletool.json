@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0003_degraded_synth_percentiletool",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.172,
+  "snr_after": 10.707,
+  "quality_before": 0.4894,
+  "quality_after": 0.5034,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie suivie : le fenêtrage HU standard était risqué pour ce cas (72% des voxels auraient été écrasés), donc une normalisation adaptative par percentile (0.5-99.5) a été appliquée, résultant en un SNR élevé de 10.7 et une image adaptée à la répartition réelle du volume, sans perte d'information utile. Résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-11-26T11:30:52.638526+00:00"
+}

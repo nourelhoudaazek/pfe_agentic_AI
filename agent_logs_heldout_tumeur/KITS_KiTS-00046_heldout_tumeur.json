@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00046_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.112,
+  "snr_after": 3.119,
+  "quality_before": 0.4787,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le scan etait tres bruite (SNR initial 0.11) et la fraction clippee pour le fenetrage HU rein standard etait elevee (0.35), indiquant un risque de perte d'information par cette methode. Une normalisation adaptative par percentile (0.5–99.5) a permis d'obtenir un SNR satisfaisant (3.12) — strategie adaptee a un cas hors-norme, resultat jugé satisfaisant et volume prêt pour la suite.",
+  "verification_steps": [],
+  "timestamps": "2026-12-02T21:55:18.989063+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0010_degraded_synth_percentiletool",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.087,
+  "snr_after": 10.492,
+  "quality_before": 0.475,
+  "quality_after": 0.5034,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "La fenêtre HU classique pour le rein aurait écrasé près de 70% des voxels sur ce cas (fraction_clippee = 0.6947), donc une normalisation adaptative par percentiles (0.5-99.5%) a été préférée : le SNR corrigé atteint 10.5, dépassant largement le seuil attendu. La normalisation percentile-adaptative a permis de restaurer une bonne qualité pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-26T11:59:17.999181+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0249_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.406,
+  "snr_after": 3.263,
+  "quality_before": 0.529,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le cas etait tres bruite (SNR=0.41), et le fenetrage HU fixe prostate aurait ecrasé plus de 44% des tissus (fraction_clippee=0.45), ce qui en faisait un choix risqué ; une normalisation adaptative par percentiles (0.5-99.5) a permis d'obtenir un SNR satisfaisant (3.26). Stratégie retenue : normalisation percentile adaptative exclusivement.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T22:16:57.996975+00:00"
+}

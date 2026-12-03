@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00152_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.167,
+  "snr_after": 3.19,
+  "quality_before": 0.4872,
+  "quality_after": 0.5036,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le SNR initial était très bas et la fraction de voxels qui auraient été écrasés par le fenêtrage standard rein (-100/300 HU) était élevée (>0.35), ce qui rendait le fenêtrage fixe risqué ; j'ai donc appliqué une normalisation adaptative par percentile, ce qui a permis d'obtenir un SNR corrigé >3. Stratégie : percentile adaptatif – résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T00:56:32.545895+00:00"
+}

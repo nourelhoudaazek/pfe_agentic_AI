@@ -1,0 +1,26 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0009_degraded_synth",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.055,
+  "snr_after": 110.112,
+  "quality_before": 0.462,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation HU robust du rein (fenêtrage [-100, 300]), comme pour les cas CT reins très bruités similaires ; SNR après correction = 110.1 (excellent), qualité finale satisfaisante.",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T09:13:09.920339+00:00"
+}

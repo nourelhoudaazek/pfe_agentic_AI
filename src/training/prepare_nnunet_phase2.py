@@ -6,9 +6,8 @@ tumeur, a partir du modele general de la Phase 1. Convertit C4KC-KiTS vers
 nnUNet_raw/Dataset002_KidneyFinetune/ (segmentation 3 classes : fond/rein/
 tumeur).
 
-CORRECTION (2026-11-17, voir Decision 30/31 du journal) : la decision du
-2026-11-06 ci-dessous etait basee sur une verification incomplete (le
-masque C4KC-KiTS a 2 canaux avait ete lu comme un seul volume aplati,
+CORRECTION : la conclusion anterieure ci-dessous etait basee sur une
+verification incomplete (le masque C4KC-KiTS a 2 canaux avait ete lu comme un seul volume aplati,
 masquant le fait que les 2 canaux sont en realite REIN (canal 0) et
 TUMEUR (canal 1), pas "rein droit/gauche" comme suppose a l'epoque).
 Confirmation : voxels tumeur presents et plausibles sur plusieurs cas
@@ -20,7 +19,7 @@ L'objectif complet du guide (Dice rein >= 0.90 ET Dice tumeur >= 0.80)
 est donc de nouveau possible avec les donnees locales deja presentes --
 AUCUN telechargement externe necessaire.
 
-Ancienne decision (2026-11-06, maintenue ici pour tracabilite) : "le
+Conclusion anterieure (maintenue ici pour tracabilite) : "le
 C4KC-KiTS reellement present dans ce depot (verifie sur 8 patients :
 masque a 2 canaux strictement binaires 0/1, aucune 3e classe) est la
 cohorte TCIA de DONNEURS RENAUX VIVANTS... objectif tumeur retire" --
@@ -56,7 +55,7 @@ DATASET_NAME = "KidneyFinetune"
 
 def collect_cases(root: Path, limit: int = None) -> list:
     """
-    CORRECTION 2026-11-06 : chaque patient C4KC-KiTS a PLUSIEURS phases
+    CORRECTION : chaque patient C4KC-KiTS a PLUSIEURS phases
     d'image (scan "three_phase_abdomen" -- a/b/c, voir metadonnees DICOM
     deja documentees dans prepare_nnunet_phase2.py). list_kits_patients()
     renvoie toutes les phases dans "image_paths" SANS garantir un ordre
@@ -87,7 +86,7 @@ def convert_case(case: dict, out_images_dir: Path, out_labels_dir: Path) -> dict
         lbl_nii = nib.load(str(case["label_path"]))
         label_n_slices = lbl_nii.header.get_data_shape()[2]
 
-        # CORRECTION (2026-11-19, voir Decision 36) : en cas d'ambiguite (plusieurs
+        # CORRECTION : en cas d'ambiguite (plusieurs
         # phases ayant le meme nombre de coupes que le label), preferer la phase 'b'
         # (arterielle) -- c'est la phase sur laquelle TCIA documente que la
         # segmentation C4KC-KiTS a ete dessinee (deja confirme visuellement,
@@ -180,7 +179,7 @@ def main():
     if not cases:
         print("[ERREUR] Aucun cas trouve -- verifie --root.")
         return
-    print(f"\nCas trouves : {len(cases)} (C4KC-KiTS, rein + tumeur -- voir correction 2026-11-17 dans le docstring)")
+    print(f"\nCas trouves : {len(cases)} (C4KC-KiTS, rein + tumeur -- voir correction dans le docstring)")
 
     rng = random.Random(args.seed)
     shuffled = cases[:]

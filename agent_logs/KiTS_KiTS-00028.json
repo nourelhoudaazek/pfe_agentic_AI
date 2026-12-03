@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00028",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.219,
+  "snr_after": 33.215,
+  "quality_before": 0.3733,
+  "quality_after": 0.501,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage HU spécifique rein (normalize_robust_hu[-100,300]), comme pour les cas similaires bruités ; le SNR après correction atteint 33.2 (de très bonne qualité), donc la normalisation organo-spécifique est pleinement satisfaisante pour ce scan.",
+  "verification_steps": [],
+  "timestamps": "2026-11-24T21:41:07.489615+00:00"
+}

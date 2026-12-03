@@ -272,6 +272,7 @@ SQLAlchemy==2.0.52
 sqlparse==0.6.0
 stack-data==0.6.3
 starlette==0.52.1
+streamlit==1.65.0
 sympy==1.13.1
 tenacity==9.1.4
 tensorboard==2.21.0

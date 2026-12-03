@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00044_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.062,
+  "snr_after": 3.317,
+  "quality_before": 0.4708,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Fenêtrage HU fixe trop risqué pour ce volume (35% du tissu serait écrasé), j’ai donc appliqué une normalisation adaptative par percentiles (0.5–99.5). Cette stratégie a permis d’atteindre un SNR > 3 après normalisation, assurant une qualité satisfaisante pour le rein sur ce scan bruité.",
+  "verification_steps": [],
+  "timestamps": "2026-12-02T21:47:08.991681+00:00"
+}

@@ -7,17 +7,44 @@ sous-ensemble de scans 'difficiles'") et Mois 4 / S14 du planning.
 
 Ce rapport NE RELANCE PAS l'agent : il lit les logs de decision deja
 sauvegardes par preprocessing_agent.py (agent_logs/*.json) pour les 40 cas
-reels traites (10 par corpus : AMOS22, KiTS, FLARE22, BTCV), produits par
-un lot execute le 2026-11-14 avec un modele OpenAI GPT-4.1 reel (pas de
-donnees synthetiques, pas de simulation).
+reels traites (10 par corpus : AMOS22, KiTS, FLARE22, BTCV), avec un modele
+OpenAI GPT-4.1 reel (pas de donnees synthetiques, pas de simulation).
 
-Portee : ce rapport documente la PREMIERE moitie de la comparaison --
-l'amelioration de la qualite d'image mesuree (SNR, quality_score) par
-l'agent sur des cas reels, AVANT tout passage par un modele de segmentation
-entraine. La seconde moitie (Dice/HD95/ASD en aval, agent vs pipeline
-statique nnU-Net) necessite un checkpoint nnU-Net entraine -- a integrer
-dans une version ulterieure de ce rapport des que disponible (voir
-memoire/journal_decisions_mois3).
+Portee : ce rapport documente l'amelioration de la qualite d'image mesuree
+(SNR, quality_score) entre le volume BRUT et le volume apres la strategie
+complete de l'agent. ATTENTION -- cette mesure NE SEPARE PAS l'effet du
+fenetrage HU de base (que le pipeline statique applique A L'IDENTIQUE dans
+l'ecrasante majorite des cas, cf. appliquer_statique() dans
+prepare_comparison_agent_vs_statique.py) de la contribution reellement
+SPECIFIQUE a l'agent. Dans ~92-98% des cas, la strategie de l'agent EST ce
+fenetrage seul -- aucune difference avec le statique, donc aucun gain de
+SNR demontre "de l'agent" sur ces cas (un pipeline statique obtiendrait le
+meme gain). La comparaison Dice/HD95/ASD en aval (agent vs pipeline
+statique nnU-Net, Exp.2 du guide) s'est averee NON CONCLUANTE a grande
+echelle (l'agent reste tres conservateur, ne diverge du statique que sur
+une minorite de cas), PUIS testee avec une vraie puissance statistique sur
+les cas de divergence reels (N=12) : la seule escalade que l'agent applique
+jamais (lissage gaussien) degrade SIGNIFICATIVEMENT le HD95 (p&lt;0.05),
+sans ameliorer le Dice. La contribution reellement specifique et defendable
+de l'agent, telle qu'etablie a ce stade du projet, est : la tracabilite
+complete des decisions, la capacite d'adaptation cas-par-cas (et le fait de
+ne PAS corriger inutilement quand ce n'est pas necessaire), et le mecanisme
+de verification/annulation qui empeche une correction de degrader la
+qualite mesuree -- PAS un gain de SNR ou de Dice demontre superieur a un
+pipeline statique equivalent.
+
+ATTENTION SUPPLEMENTAIRE : les valeurs absolues de SNR citees dans ce
+rapport proviennent des logs agent_logs/*.json, produits AVANT la
+decouverte que le critere de SNR post-fenetrage (ecart-type du fond) est
+structurellement insensible au bruit reel -- le fond se clippe
+systematiquement a une valeur quasi-constante apres fenetrage HU,
+independamment de la severite du bruit sous-jacent. Le "gain de SNR"
+chiffre ici est donc en partie un artefact de mesure (ancien critere), pas
+uniquement une amelioration reelle de l'image. Le nouveau critere (bruit
+local dans la ROI, seuils SNR&gt;3 bon / &lt;1.5 bruite) n'a pas ete
+reapplique retroactivement a ces 40 logs historiques -- cela necessiterait
+de relancer l'analyse de qualite (pas l'agent complet) sur les volumes deja
+traites.
 
 Usage :
     python rapport_comparaison_agent_40cas.py --root "C:\\...\\Datasets"
@@ -293,8 +320,8 @@ def build_pdf(resultats: list, manquants: list, comptes: dict, out_path: Path,
         story.append(Spacer(1, 0.3 * cm))
     else:
         story.append(Paragraph(
-            "<b>Limite identifiee puis corrigee (2026-11-15) :</b> la version initiale de ce rapport "
-            "(logs du 2026-11-14) relevait 4 cas sur-corriges -- BTCV_training_shard_0_006, "
+            "<b>Limite identifiee puis corrigee :</b> une version initiale de ce rapport "
+            "relevait 4 cas sur-corriges -- BTCV_training_shard_0_006, "
             "BTCV_training_shard_0_008, KiTS_KiTS-00005, KiTS_KiTS-00011 -- ou l'agent empilait des "
             "filtres gaussiens (sigma jusqu'a 2.0) sur des images a SNR initial quasi nul, degradant le "
             "quality_score (ex. BTCV_008 : 0.393 -&gt; 0.263) malgre un critere de succes code base sur le "
@@ -308,14 +335,38 @@ def build_pdf(resultats: list, manquants: list, comptes: dict, out_path: Path,
             "(test_preprocessing_agent.test_case_tools_garde_fou_sur_correction).", S["summary"]))
         story.append(Spacer(1, 0.3 * cm))
 
-    story.append(Paragraph("Portee et suite", S["h2"]))
+    story.append(Paragraph("Portee et conclusion", S["h2"]))
     story.append(Paragraph(
-        "Ce rapport couvre la premiere moitie de l'Exp. 2 du guide : l'amelioration de la qualite "
-        "d'image mesurable par l'agent, independamment de tout modele de segmentation. La seconde "
-        "moitie -- comparaison du Dice/HD95/ASD en aval entre pipeline agentique et pipeline statique "
-        "nnU-Net, avec test statistique apparie (Wilcoxon) -- sera ajoutee des qu'un checkpoint nnU-Net "
-        "entraine (Decision 14, memoire/journal_decisions_mois3) sera disponible pour l'inference.",
+        "Ce rapport documente l'amelioration de la qualite d'image mesuree (SNR, quality_score) "
+        "entre le volume brut et le volume apres la strategie complete de l'agent. <b>Correction "
+        "importante :</b> cette mesure ne separe PAS l'effet du fenetrage HU de base, "
+        "que le pipeline statique applique A L'IDENTIQUE dans l'ecrasante majorite des cas, de la "
+        "contribution reellement SPECIFIQUE a l'agent -- ce gain de SNR n'est donc PAS une preuve "
+        "exclusive de l'apport de l'agent. La comparaison du Dice/HD95/ASD en aval (Exp. 2 du guide, pipeline "
+        "agentique vs pipeline statique nnU-Net) a ete tentee une fois un checkpoint nnU-Net "
+        "disponible et s'est averee NON CONCLUANTE a grande echelle : sur les seuls corpus ou une "
+        "verite-terrain existe (AMOS22+FLARE22), l'agent reste tres conservateur et ne differe du "
+        "pipeline statique que sur une minorite de cas (4/40 dans ce lot, 0/15 dans un lot de cas "
+        "difficiles cibles). PUIS, teste avec une vraie puissance statistique sur les cas de "
+        "divergence reels (N=12) : la seule escalade que l'agent applique jamais "
+        "(lissage gaussien) degrade SIGNIFICATIVEMENT le HD95 (p&lt;0.05), sans ameliorer le Dice. "
+        "La contribution reellement specifique et defendable de l'agent, etablie a ce stade : "
+        "tracabilite complete des decisions, adaptation cas-par-cas (et absence de correction "
+        "inutile), et mecanisme de verification/annulation empechant une degradation -- PAS un "
+        "gain de SNR ou de Dice demontre superieur a un pipeline statique equivalent.",
         S["normal"]))
+    story.append(Spacer(1, 0.2 * cm))
+    story.append(Paragraph(
+        "<b>Attention supplementaire :</b> les valeurs absolues de "
+        "SNR citees ci-dessus proviennent des logs historiques, AVANT la decouverte "
+        "que le critere de SNR post-fenetrage (ecart-type du fond) est structurellement insensible "
+        "au bruit reel -- le fond se clippe systematiquement a une valeur quasi-constante apres "
+        "fenetrage HU, quelle que soit la severite du bruit sous-jacent. Le \"gain de SNR\" chiffre "
+        "dans ce rapport est donc en partie un artefact de mesure (ancien critere), pas uniquement "
+        "une amelioration reelle de l'image. Le nouveau critere, corrige (bruit local dans la ROI, "
+        "seuils SNR&gt;3 bon / &lt;1.5 bruite), n'a pas ete reapplique retroactivement a ces 40 logs "
+        "historiques.",
+        S["warn"]))
 
     doc.build(story)
     print(f"Rapport genere : {out_path}")

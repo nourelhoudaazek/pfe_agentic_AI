@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0049_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.224,
+  "snr_after": 3.457,
+  "quality_before": 0.4979,
+  "quality_after": 0.5011,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : la fraction de clipping attendue avec le fenêtrage HU standard de la vessie ([-50,250]) était très élevée (0.42 > 0.2), indiquant un risque de perte de signal avec une normalisation fixe. J’ai donc utilisé une normalisation percentile adaptative (0.5–99.5), ce qui a permis d’obtenir un SNR corrigé satisfaisant (3.46). Résultat : prétraitement réussi et image adaptée pour la segmentation 3D.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T10:31:16.868171+00:00"
+}

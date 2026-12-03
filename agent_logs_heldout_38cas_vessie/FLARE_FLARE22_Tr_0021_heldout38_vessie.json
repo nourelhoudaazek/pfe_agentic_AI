@@ -1,0 +1,35 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0021_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.207,
+  "snr_after": 3.342,
+  "quality_before": 0.4946,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Cas CT vessie très bruité initialement (SNR=0.21), artefact métallique mild ; la fraction de voxels corporels écrasée par un fenêtrage HU standard (-50/250) était élevée (0.52), donc j’ai adapté la normalisation via normalize_percentile_adaptive (0.5–99.5%), ce qui a relevé le SNR à 3.34 : la préparation est réussie et adaptée à ce cas.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T10:00:19.966787+00:00"
+}

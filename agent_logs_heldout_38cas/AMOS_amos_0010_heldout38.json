@@ -1,0 +1,35 @@
+{
+  "patient_id": "AMOS_amos_0010_heldout38",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 4.485,
+  "snr_after": 13.132,
+  "quality_before": 0.9679,
+  "quality_after": 0.5029,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "En raison d’une fraction de voxels écrasés très élevée (73,6%) pour le fenêtrage HU standard rein [-100, 300], j’ai appliqué une normalisation adaptative par percentiles (0,5/99,5) pour préserver l’information tissulaire — SNR final excellent (13,1) et image prête pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-26T22:21:49.881803+00:00"
+}

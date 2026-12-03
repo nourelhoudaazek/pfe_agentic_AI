@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0367_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.308,
+  "snr_after": 3.736,
+  "quality_before": 0.5082,
+  "quality_after": 0.5008,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Cas initial très bruité (SNR=0.31) sans artefact métallique ; fraction de voxels écrasés par le fenêtrage standard prostate élevée (0.44), donc fenêtrage fixe inadapté. Normalisation par percentile adaptatif appliquée (lo_pct=0.5, hi_pct=99.5), SNR corrigé à 3.74. stratégie : percentile adaptatif, résultat optimal obtenu.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T00:20:14.956722+00:00"
+}

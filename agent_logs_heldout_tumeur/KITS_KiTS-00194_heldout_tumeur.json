@@ -1,0 +1,35 @@
+{
+  "patient_id": "KITS_KiTS-00194_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.015,
+  "snr_after": 4.629,
+  "quality_before": 0.4716,
+  "quality_after": 0.5017,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "La fenetre HU classique rein [-100, 300] clippe 35% du tissu sur ce cas (fraction élevée), donc j'ai préféré la normalisation adaptative par percentiles (0.5/99.5). Après correction, la qualité est très satisfaisante (SNR=4.63). Résultat : stratégie adaptative pour bruit et contraste hors-norme, normalisation réussie.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T03:06:23.429779+00:00"
+}

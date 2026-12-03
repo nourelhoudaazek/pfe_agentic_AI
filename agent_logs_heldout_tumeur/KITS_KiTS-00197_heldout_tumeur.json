@@ -1,0 +1,35 @@
+{
+  "patient_id": "KITS_KiTS-00197_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_severe"
+  ],
+  "snr_before": 0.038,
+  "snr_after": 3.119,
+  "quality_before": 0.4673,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le scan présente un artefact métallique sévère et un SNR initial très faible (0.04). La fraction de voxels qui aurait été écrasée par un fenêtrage HU standard rein (-100, 300) est élevée (0.31), rendant ce fenêtrage risqué. J'ai donc appliqué une normalisation adaptative par percentiles (0.5-99.5), ce qui a permis de remonter le SNR à 3.12 (qualité maintenant satisfaisante). Stratégie : normalisation percentile adaptative sélectionnée du fait d'un risque de clip élevé, résultat final satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T03:14:37.183061+00:00"
+}

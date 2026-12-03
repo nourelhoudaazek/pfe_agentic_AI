@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0032_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.081,
+  "snr_after": 3.39,
+  "quality_before": 0.4735,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : le cas est très bruité (SNR initial 0.08) et la fraction de voxels qui auraient été écrasés par le fenêtrage HU classique vessie (-50, 250) est élevée (0.46), rendant cette approche risquée ; une normalisation adaptative par percentiles (0.5-99.5) a donc été privilégiée, ce qui a permis d’atteindre un SNR satisfaisant (3.39) pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T10:08:34.801634+00:00"
+}

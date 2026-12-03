@@ -112,3 +112,122 @@ python src/agent/test_preprocessing_agent.py
 # Test du raisonnement sur N cas réels (guide Mois 2, S7 : N=5) -- nécessite la clé
 python src/agent/preprocessing_agent.py --root <racine_datasets> --n 5
 ```
+
+## Entraînement de la segmentation (Mois 3)
+
+Deux architectures entraînées et comparées : nnU-Net v2 (baseline, 2 phases)
+et SwinUNETR (MONAI, variante orientée recherche).
+
+```bash
+# Phase 1 : nnU-Net multi-organe (15 classes, AMOS22+FLARE22), 2 folds
+python src/training/prepare_nnunet_phase1.py --root <racine_datasets>
+python src/training/train_nnunet_local.py 0   # puis 1 pour le 2e fold
+
+# Phase 2 : fine-tuning rein+tumeur (C4KC-KiTS), transfert depuis Phase 1
+python src/training/prepare_nnunet_phase2.py --root <racine_datasets>
+python src/training/train_nnunet_local.py 0   # idem, 2 folds
+
+# SwinUNETR (variante recherche, backbone pré-entraîné MONAI/BTCV)
+python src/training/train_swinunetr.py --epochs 250 --val-every 20 \
+    --pretrained-backbone <checkpoint_swin_unetr_btcv>
+```
+
+## Évaluation et post-traitement (Mois 4)
+
+```bash
+# Dice / HD95 / ASD (générique, réutilisable pour tout modèle)
+python src/evaluation/evaluation.py --pred-dir <dossier_predictions> \
+    --gt-dir <dossier_verite_terrain> --classes "1:rein,2:tumeur" \
+    --output metrics.csv
+
+# Post-traitement : composantes connexes + (optionnel) remplissage de trous
+# + (optionnel) lissage médian 3D des contours. Algorithme du guide
+# ("garder les N plus gros par organe") implémenté littéralement via
+# --keep-top-n (ex. rein fusionné Phase 2 -> N=2, vessie/prostate -> N=1) ;
+# --keep-largest-only reste disponible comme raccourci pour N=1 sur les
+# classes anatomiquement singulières (un seul rein droit/gauche/vessie/
+# prostate par patient dans Dataset001_MultiOrgan). Voir le journal de
+# décisions (Decision 44/45/47) pour la justification empirique complète.
+python src/evaluation/postprocessing.py --input-dir <predictions_brutes> \
+    --output-dir <predictions_nettoyees> --classes "1,2,...,15" \
+    --keep-largest-only all
+
+# --keep-top-n implémente littéralement l'algorithme du guide (N fixe par
+# organe). Pour le rein fusionné de Phase 2 : testé sur 72 cas réels (36
+# fold0 + 36 fold1) — keep_top_n=2 diffère du seuil relatif sur 2/72 cas
+# seulement : 1 gain majeur (+0.048 Dice, -191mm HD95, Decision 49) et 1
+# perte modeste (-0.037 Dice, Decision 47). Gain net sur la preuve
+# disponible → RECOMMANDÉ, mais pas une garantie anatomique absolue comme
+# keep_largest_only sur les organes singuliers déjà séparés de Phase 1
+# (Decision 45) — à surveiller si de nouveaux cas révèlent un contre-exemple.
+python src/evaluation/postprocessing.py --input-dir <predictions_brutes> \
+    --output-dir <predictions_nettoyees> --classes "1,2" \
+    --keep-top-n "1:2" --min-relative-size 0.10
+    # --smooth-median-size 3 en option (lissage des contours, cf. guide,
+    # testé synthétiquement seulement -- à valider empiriquement avant usage)
+
+# Descripteurs anatomiques (volume mL, centroïde mm, + descripteurs cliniques
+# dérivés du guide §3.5 si les rôles d'organe sont fournis explicitement :
+# ratio tumeur/rein, localisation pôle sup/moy/inf, distance tumeur-bord du
+# rein, dimensions + volume ellipsoïde prostatique, PSA density). Les rôles
+# ne s'activent JAMAIS par coïncidence d'ID de classe (Decision 48 — bug
+# corrigé où pipeline_main.py aurait silencieusement calculé un faux ratio
+# "tumeur/rein" à partir des classes Phase 1 rate/rein_droit).
+python src/evaluation/feature_extraction.py --input-dir <dossier_masques> \
+    --classes "1:rein,2:tumeur" --output features.csv \
+    --kidney-class 1 --tumor-class 2
+    # --prostate-class <id> --psa-serique <ng/mL> pour les descripteurs prostate
+
+# Visualisations par patient (guide §3.5/S19) : overlay 2D (3 coupes) +
+# surfaces 3D (Marching Cubes, export .obj pour 3D Slicer). Voir Decision 51.
+python src/evaluation/visualize_patient.py --image scan.nii.gz --mask masque.nii.gz \
+    --classes "2:rein_droit,3:rein_gauche,14:vessie,15:prostate" \
+    --output-dir figures_patient/ --export-obj
+```
+
+**Résultats clés (validation officielle, 2 folds, voir le journal de
+décisions pour le détail complet par organe)** :
+- **Phase 1** (multi-organe) : après post-traitement (CCA +
+  `--keep-largest-only`), le HD95 du rein atteint l'objectif du guide
+  (**< 5 mm**) dans les 2 folds et pour les 2 reins (3.1–5.0 mm, contre
+  13.7–20.0 mm sur les prédictions brutes) — gain obtenu sans dégrader le Dice.
+- **Phase 2** (rein+tumeur, fine-tuning KiTS) : fold0 et fold1 tous deux
+  entraînés à 250 époques (Dice rein ≈0.93–0.95, tumeur ≈0.74–0.75 bruts).
+  Après post-traitement (CCA + `--keep-top-n "1:2"`), le HD95 médian du rein
+  descend à **3.7 mm** (fold1 ; sous l'objectif du guide), la moyenne restant
+  tirée par quelques cas anatomiquement atypiques (hors-distribution,
+  confirmés non corrigibles par post-traitement — voir Decision 49).
+
+## Pipeline complet (`pipeline_main.py`)
+
+Script end-to-end : un scan NIfTI en entrée → masque de segmentation + CSV de
+descripteurs + log de décision de l'agent (JSON) en sortie. Enchaîne
+agent adaptatif → segmentation (nnU-Net Phase 1, ensemble 2 folds) →
+post-traitement → extraction de descripteurs, et chronomètre le temps total
+(objectif guide : < 10 min/patient).
+
+```bash
+python src/pipeline_main.py --input scan.nii.gz --modality CT \
+    --target-organ rein --output-dir resultats_patient/
+```
+
+**Validé end-to-end (Decision 50)** sur un cas réel (AMOS_amos_0001, vérité-terrain
+disponible) : erreur relative médiane de **3.65 %** sur les volumes des 15
+organes (ex. foie 1449.5 mL vs 1461.9 mL réel, estomac quasi exact). Temps
+total mesuré : 15.5 min — dépasse l'objectif du guide (< 10 min, calibré pour
+une RTX 3090 24 Go) sur cette machine (RTX 4050 laptop, 6 Go VRAM), limite
+matérielle attendue et documentée, pas un défaut du pipeline.
+
+## Dashboard interactif (`src/dashboard/app.py`)
+
+Innovation du projet (autorisée explicitement, voir Decision 54) : interface
+web locale (Streamlit) qui réunit, pour un patient issu de `pipeline_main.py`,
+la vue 3D interactive (rotation/zoom, surfaces Marching Cubes), les coupes 2D
+avec overlay, les descripteurs anatomiques et le log de décision de l'agent —
+pour une démonstration du pipeline sans lire de fichiers bruts. Un onglet
+« Lancer le pipeline » (Decision 56) permet aussi de traiter un nouveau scan
+directement depuis l'interface, sans repasser par la ligne de commande.
+
+```bash
+streamlit run src/dashboard/app.py
+```

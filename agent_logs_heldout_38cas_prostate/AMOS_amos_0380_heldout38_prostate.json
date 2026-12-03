@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0380_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.087,
+  "snr_after": 3.27,
+  "quality_before": 0.4733,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Ce cas présentait un bruit très important (SNR=0.09) et la fraction de voxels écrasés par le fenêtrage HU standard de la prostate était élevée (fraction_clippee=0.51), indiquant qu'un fenêtrage fixe aurait été risqué. J'ai donc appliqué une normalisation adaptative par percentile (0.5/99.5), qui a permis d'obtenir un SNR corrigé >3, attestant d'une qualité suffisante pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T00:38:07.710587+00:00"
+}

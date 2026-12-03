@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS_amos_0007_degraded_synth",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.211,
+  "snr_after": 144.799,
+  "quality_before": 0.4654,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage HU standard rein ([-100, 300]) via normalize_robust_hu. Résultat : SNR post-correction très élevé (144.8), score de qualité post-normalisation cohérent et satisfaisant. Cas traité avec succès selon les recommandations.",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T09:09:34.425762+00:00"
+}

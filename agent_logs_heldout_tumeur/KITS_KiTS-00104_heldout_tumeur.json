@@ -1,0 +1,35 @@
+{
+  "patient_id": "KITS_KiTS-00104_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_severe"
+  ],
+  "snr_before": 0.021,
+  "snr_after": 3.32,
+  "quality_before": 0.465,
+  "quality_after": 0.5019,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "La fenêtre HU standard pour le rein aurait écrasé >36% des voxels de tissu (fraction_clippee=0.36), ce qui rend cette approche risquée en présence d’un artefact métallique sévère. J’ai donc appliqué une normalisation adaptative par percentiles (0.5-99.5), permettant d’obtenir un SNR satisfaisant (3.32) sans perte critique d’information ; le prétraitement est donc adapté et complet pour ce cas difficile.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T00:03:46.514797+00:00"
+}

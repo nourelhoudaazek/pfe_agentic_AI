@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00019",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.04,
+  "snr_after": 22.83,
+  "quality_before": 0.3678,
+  "quality_after": 0.501,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie suivie : normalisation HU robuste fenêtrée rein (hu_min=-100, hu_max=300) appliquée d’emblée au vu du très faible SNR initial ; après correction, le SNR obtenu est de 22.8, qualité redevenue satisfaisante sans filtrage supplémentaire nécessaire.",
+  "verification_steps": [],
+  "timestamps": "2026-11-24T21:23:37.858919+00:00"
+}

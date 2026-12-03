@@ -1,0 +1,35 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0007_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.271,
+  "snr_after": 3.437,
+  "quality_before": 0.5066,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le fenêtrage HU standard pour la vessie aurait écrasé une grande fraction des voxels (fraction_clippée = 0.42), j'ai donc appliqué une normalisation adaptative par percentiles (0.5/99.5) ; le SNR est désormais satisfaisant (3.44) et la correction est adaptée à ce cas bruité avec artefact métallique discret.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T09:37:28.412511+00:00"
+}

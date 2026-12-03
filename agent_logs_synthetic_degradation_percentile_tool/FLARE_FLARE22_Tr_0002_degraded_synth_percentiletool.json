@@ -1,0 +1,33 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0002_degraded_synth_percentiletool",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.221,
+  "snr_after": 10.677,
+  "quality_before": 0.4982,
+  "quality_after": 0.5034,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le volume était très bruité avec une mauvaise compatibilité au fenêtrage HU classique rein (fraction de voxels écrasée = 0.66 > 0.20), donc j'ai appliqué une normalisation adaptative par percentiles (0.5-99.5). Le SNR est devenu excellent (>10), normalisation terminée. Stratégie personnalisée et satisfaisante.",
+  "verification_steps": [],
+  "timestamps": "2026-11-26T11:25:30.900724+00:00"
+}

@@ -1,0 +1,35 @@
+{
+  "patient_id": "AMOS_amos_0116_heldout38",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 5.261,
+  "snr_after": 10.214,
+  "quality_before": 0.9669,
+  "quality_after": 0.5028,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Strategie appliquee : fenetrage HU fixe risqué ici (fenetre [-100,300] écraserait 80% du tissu), donc normalisation percentiles adaptative utilisée ; SNR excellent (10.2) après correction, qualité satisfaisante pour segmentation 3D du rein.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T00:12:00.986152+00:00"
+}

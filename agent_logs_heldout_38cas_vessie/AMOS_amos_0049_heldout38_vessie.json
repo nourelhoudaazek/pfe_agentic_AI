@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0049_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.268,
+  "snr_after": 3.371,
+  "quality_before": 0.5042,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie suivie : la fraction de voxels qui aurait été écrasée par un fenêtrage HU fixe vessie [-50,250] était trop élevée (37.99%), donc une normalisation percentile adaptative a été appliquée ; cela a permis d’obtenir un SNR final satisfaisant (3.37) et une qualité correcte pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T03:41:14.422554+00:00"
+}

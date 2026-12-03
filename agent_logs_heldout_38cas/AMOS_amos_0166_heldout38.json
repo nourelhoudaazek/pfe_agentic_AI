@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0166_heldout38",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.32,
+  "snr_after": 4.442,
+  "quality_before": 0.5207,
+  "quality_after": 0.5011,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Image CT rénale très bruitée, fraction de voxels qui aurait été écrasée par le fenêtrage HU fixe standard = 22.8 % (>20%), donc risque élevé de perte d’information ; stratégie choisie : normalisation par percentiles adaptatifs (0.5–99.5e), ce qui améliore le SNR à 4.44 (qualité désormais satisfaisante) tout en évitant l’écrasement du signal réel observé sur ce cas.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T00:41:08.429474+00:00"
+}

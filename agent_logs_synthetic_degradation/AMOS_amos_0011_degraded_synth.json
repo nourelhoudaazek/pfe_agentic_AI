@@ -1,0 +1,26 @@
+{
+  "patient_id": "AMOS_amos_0011_degraded_synth",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.071,
+  "snr_after": 254.52,
+  "quality_before": 0.4693,
+  "quality_after": 0.5012,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage CT adapté à l’organe cible (rein, HU -100/300) via normalize_robust_hu. Résultat : quality_score post-normalisation = 0.50, SNR largement amélioré à 254 (vs 0.07 initial), image prête pour la segmentation — correction suffisante sans nécessité de filtre gaussien additionnel.",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T09:10:11.093366+00:00"
+}

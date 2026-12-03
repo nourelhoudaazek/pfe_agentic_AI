@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00020",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.169,
+  "snr_after": 30.246,
+  "quality_before": 0.3613,
+  "quality_after": 0.5011,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Le volume était très bruité en entrée (SNR=0.17, quality_score=0.361), sans artefact métallique ; un fenêtrage HU standard rein ([-100, 300]) par normalize_robust_hu a permis de restaurer une bonne qualité (SNR=30.25). Résultat satisfaisant, stratégie conforme aux précédents cas similaires.",
+  "verification_steps": [],
+  "timestamps": "2026-11-24T21:24:23.415339+00:00"
+}

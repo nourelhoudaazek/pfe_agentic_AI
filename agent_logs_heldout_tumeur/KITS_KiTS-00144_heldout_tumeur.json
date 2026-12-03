@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00144_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.108,
+  "snr_after": 3.237,
+  "quality_before": 0.4783,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le fenêtrage HU standard (-100 à 300) aurait écrasé 34% du signal, donc un percentile adaptatif (0.5-99.5) a été appliqué pour préserver l'information utile. Résultat : SNR corrigé à 3.24 et qualité satisfaisante (quality_score 0.50). Stratégie : normalisation par percentile adaptatif, adaptée au bruit et à la distribution atypique de ce cas.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T00:54:19.095070+00:00"
+}

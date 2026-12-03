@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0367_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.308,
+  "snr_after": 3.736,
+  "quality_before": 0.5082,
+  "quality_after": 0.5008,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Fenêtrage HU standard risqué (39% de voxels du tissu seraient écrasés), donc normalisation percentile adaptative appliquée : SNR corrigé à 3.74, qualité maintenant satisfaisante pour la segmentation vessie.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T07:59:57.690262+00:00"
+}

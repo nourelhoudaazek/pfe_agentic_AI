@@ -1,0 +1,33 @@
+{
+  "patient_id": "KITS_KiTS-00160_heldout_tumeur",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.063,
+  "snr_after": 3.277,
+  "quality_before": 0.4688,
+  "quality_after": 0.5032,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie : le fenêtrage HU fixe (-100,300) était trop risqué pour ce cas (34% de voxels auraient été écrasés), donc la normalisation adaptative par percentiles (0.5/99.5) a été appliquée ; le SNR corrigé est maintenant >3 et la qualité est satisfaisante pour le rein.",
+  "verification_steps": [],
+  "timestamps": "2026-12-03T01:18:11.296107+00:00"
+}

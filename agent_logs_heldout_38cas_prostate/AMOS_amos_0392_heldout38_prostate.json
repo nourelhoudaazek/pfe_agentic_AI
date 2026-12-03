@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0392_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.036,
+  "snr_after": 3.587,
+  "quality_before": 0.4647,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Fenêtrage HU classique (-50 à 200) aurait écrasé environ 50% des voxels, jugé trop risqué ; normalisation par percentile adaptatif appliquée (0.5-99.5), résultat satisfaisant avec SNR > 3. Stratégie personnalisée efficace sur ce cas très bruité.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T01:05:59.738320+00:00"
+}

@@ -1,0 +1,26 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0004_degraded_synth",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.436,
+  "snr_after": 151.025,
+  "quality_before": 0.4723,
+  "quality_after": 0.5014,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie appliquée : normalisation CT par fenêtrage HU [−100, 300] spécifique pour le rein. Résultat : SNR corrigé à 151 (très élevé), qualité post-traitement satisfaisante pour la segmentation rénale.",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T09:11:55.007339+00:00"
+}

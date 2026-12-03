@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0005_degraded_synth_percentiletool",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.239,
+  "snr_after": 10.777,
+  "quality_before": 0.4973,
+  "quality_after": 0.5032,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie retenue : la fraction de voxels qui auraient été écrasés via un fenêtrage HU classique rein (-100, 300) est très élevée (0.84), indiquant un profil extrême pour ce cas ; une normalisation adaptative par percentiles [0.5, 99.5] a donc été appliquée. Résultat : SNR corrigé à 10.8 (excellent) et qualité d'image globalement satisfaisante pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-26T10:41:19.175293+00:00"
+}

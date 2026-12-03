@@ -10,7 +10,8 @@ traites par l'agent LLM (voir rapport_comparaison_agent_40cas.py) :
                     "classique" (type nnU-Net par defaut).
     2. REFLEXION  : agent_tools.reflexion_loop() -- orchestrateur DETERMINISTE
                     (pas de LLM) qui essaie une cascade fixe de strategies et
-                    verifie objectivement (SNR >= 20) avant d'accepter,
+                    verifie objectivement (SNR >= 3, seuil recalibre empiriquement)
+                    avant d'accepter,
                     escaladant sinon vers la strategie suivante. Isole la
                     valeur de la VERIFICATION/ESCALADE seule, sans raisonnement
                     contextuel.
@@ -23,7 +24,7 @@ l'absence totale d'adaptation (Statique) -- guide §3.2 (justification de
 l'architecture agentique), et materiau direct pour le chapitre Resultats du
 memoire (comparaison a 3 branches, pas seulement agent vs statique).
 
-NOTE (2026-11-15) : agent_tools.reflexion_loop() recalculait a l'origine ses
+NOTE : agent_tools.reflexion_loop() recalculait a l'origine ses
 masques ROI/fond UNE SEULE FOIS sur le volume brut, puis les reutilisait pour
 chaque strategie testee -- le meme bug deja identifie et corrige pour la
 boucle LLM (_build_case_tools() dans preprocessing_agent.py) : des masques
@@ -72,7 +73,15 @@ GREEN = colors.HexColor("#22543d")
 RED = colors.HexColor("#9b2c2c")
 
 HU_REIN = (-100, 300)
-SNR_CIBLE = 20.0  # meme seuil absolu que SYSTEM_PROMPT_TEMPLATE (preprocessing_agent.py)
+# Seuil recalibre : l'ancien SNR_CIBLE=20.0 reposait sur un critere
+# (ecart-type du fond) devenu structurellement invalide apres fenetrage
+# HU. Doit rester identique au seuil "bon" de
+# SYSTEM_PROMPT_TEMPLATE (preprocessing_agent.py) et de _analyze_image_quality_impl
+# (agent_tools.py), sous peine de forcer artificiellement la branche Reflexion a
+# escalader toute la cascade sur presque chaque cas (gain_requis ~15-18 au lieu de
+# quelques points, car les nouvelles valeurs de SNR evoluent sur une echelle ~3-10
+# et non plus ~20-100).
+SNR_CIBLE = 3.0  # meme seuil absolu que SYSTEM_PROMPT_TEMPLATE (preprocessing_agent.py)
 
 CASCADE_REFLEXION = [
     ("HU_rein", partial(agent_tools._normalize_robust_hu_impl, hu_min=HU_REIN[0], hu_max=HU_REIN[1])),

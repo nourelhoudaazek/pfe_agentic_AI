@@ -1,0 +1,34 @@
+{
+  "patient_id": "FLARE_FLARE22_Tr_0001_degraded_synth_fixed",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [
+    "metal_mild"
+  ],
+  "snr_before": 0.144,
+  "snr_after": 23.786,
+  "quality_before": 0.485,
+  "quality_after": 0.5015,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300}) -> apply_gaussian_filter({'sigma': 1.0})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "apply_gaussian_filter",
+        "args": {
+          "sigma": 1.0
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : fenêtrage HU spécifique au rein suivi d'un lissage gaussien modéré, permettant de corriger efficacement le bruit initial très élevé (SNR final=23.8) tout en tenant compte de l'artefact métallique léger ; la qualité obtenue est satisfaisante pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-25T13:07:33.024566+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0302_heldout38",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.327,
+  "snr_after": 3.515,
+  "quality_before": 0.5161,
+  "quality_after": 0.5009,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -100, 'hu_max': 300}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Le scan CT rein etait initialement tres bruite (SNR=0.33) et la fraction de voxels qui auraient ete ecrases par un fenetrage HU classique etait trop elevee (fraction_clippee=0.30), ce qui rendait le fenetrage fixe risqué. Une normalisation adaptative par percentiles (0.5-99.5%) a permis d'obtenir un SNR final satisfaisant (>3), correction terminee.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T02:16:19.304105+00:00"
+}

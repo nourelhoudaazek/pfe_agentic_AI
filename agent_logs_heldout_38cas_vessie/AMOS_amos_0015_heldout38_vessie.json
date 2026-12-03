@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0015_heldout38_vessie",
+  "modality": "CT",
+  "target_organ": "vessie",
+  "artifacts_detected": [],
+  "snr_before": 0.241,
+  "snr_after": 3.469,
+  "quality_before": 0.4979,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 250}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 250
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Stratégie appliquée : le SNR initial était très bas (0.24, image bruitée), et la fraction de clipping estimée sur le fenêtrage standard vessie (-50 à 250 HU) était trop élevée (0.51), indiquant un risque de perte d'information organique — le fenêtrage HU fixe a donc été écarté au profit de la normalisation adaptative par percentiles (0.5–99.5), qui a permis d'obtenir un SNR satisfaisant (3.47) sans artefacts de clipping. Résultat : normalisation réussie, volume prêt pour la segmentation.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T03:03:14.434190+00:00"
+}

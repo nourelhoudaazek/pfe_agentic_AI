@@ -1,0 +1,26 @@
+{
+  "patient_id": "KiTS_KiTS-00035",
+  "modality": "CT",
+  "target_organ": "rein",
+  "artifacts_detected": [],
+  "snr_before": 0.46,
+  "snr_after": 32.116,
+  "quality_before": 0.3811,
+  "quality_after": 0.5009,
+  "strategy": "normalize_robust_hu({'hu_min': -100, 'hu_max': 300})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "normalize_robust_hu",
+        "args": {
+          "hu_min": -100,
+          "hu_max": 300
+        }
+      }
+    ]
+  },
+  "n_iterations": 1,
+  "llm_decision_text": "Stratégie suivie : application directe du fenêtrage HU standard rein ([-100, 300]) par normalize_robust_hu ; SNR final excellent (32.1), qualité normalisée typique attendue. Prétraitement satisfaisant et conforme à la logique validée sur cas similaires.",
+  "verification_steps": [],
+  "timestamps": "2026-11-24T21:48:19.903442+00:00"
+}

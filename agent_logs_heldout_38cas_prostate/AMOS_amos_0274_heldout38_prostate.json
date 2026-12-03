@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0274_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.243,
+  "snr_after": 3.253,
+  "quality_before": 0.5015,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Image CT initialement très bruitée (SNR=0.24), sans artefact métallique. Le fenêtrage HU classique pour la prostate aurait écrasé 45% du tissu (fraction_clippee=0.46), donc une normalisation adaptative centile (0.5–99.5%) a été appliquée, restaurant un SNR satisfaisant (3.25). Résultat : normalisation adaptée au cas, bruit maîtrisé pour la suite.",
+  "verification_steps": [],
+  "timestamps": "2026-11-27T22:46:11.083498+00:00"
+}

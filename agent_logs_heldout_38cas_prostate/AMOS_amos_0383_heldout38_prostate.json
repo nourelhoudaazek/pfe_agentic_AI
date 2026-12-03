@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0383_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.09,
+  "snr_after": 3.181,
+  "quality_before": 0.4734,
+  "quality_after": 0.5008,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Qualité initiale très bruitée (SNR très bas), fraction de voxels écrasée par le fenêtrage HU standard élevée (0.47) — stratégie : normalisation par percentile adaptatif, ce qui permet d’obtenir un SNR corrigé satisfaisant (>3) et un prétraitement adapté à la distribution réelle du volume.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T00:52:49.349321+00:00"
+}

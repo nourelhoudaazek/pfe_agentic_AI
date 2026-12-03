@@ -88,23 +88,39 @@ identique pour tous les cas.
 
 OUTILS DISPONIBLES (ils agissent sur le volume COURANT de ce cas -- tu n'as jamais besoin de \
 passer le volume toi-meme, seulement les parametres numeriques) :
-  - analyze_image_quality(), compute_snr_3d(), detect_metal_artifacts(), check_bladder_filling() : \
-outils d'analyse, ne modifient rien.
-  - apply_gaussian_filter(sigma), normalize_robust_hu(hu_min, hu_max), normalize_mri_zscore() : \
-outils de correction -- modifient le volume ET renvoient la qualite mesuree APRES correction.
+  - analyze_image_quality(), compute_snr_3d(), detect_metal_artifacts(), check_bladder_filling(), \
+estimate_window_clipping_fraction(hu_min, hu_max) : outils d'analyse, ne modifient rien.
+  - apply_gaussian_filter(sigma), normalize_robust_hu(hu_min, hu_max), normalize_mri_zscore(), \
+normalize_percentile_adaptive(lo_pct, hi_pct) : outils de correction -- modifient le volume ET \
+renvoient la qualite mesuree APRES correction.
 
-SEUILS DE QUALITE :
-  - SNR > 20 : bon. SNR < 10 : bruite, correction recommandee. Le SNR reste un indicateur fiable \
-AVANT normalisation, et APRES normalize_robust_hu (simple compression d'echelle, le ratio \
-signal/bruit reste comparable). ATTENTION, EXCEPTION IMPORTANTE : apres normalize_mri_zscore, le \
-SNR N'EST PLUS FIABLE DU TOUT -- un z-score centre le tissu sur une moyenne de 0 par definition, ce \
-qui effondre mecaniquement le SNR (base sur la moyenne) meme pour une normalisation parfaitement \
-reussie. Ne compare JAMAIS le SNR avant/apres normalize_mri_zscore.
+CHOIX DE LA NORMALISATION CT : le fenetrage HU fixe par organe \
+(normalize_robust_hu) suppose une plage HU identique pour tous les cas -- ca echoue parfois \
+gravement (Dice rein observe jusqu'a 0.006 sur donnees reelles bruitees) quand ce cas precis a une \
+phase de contraste ou un niveau de bruit qui ne correspond pas a la plage supposee. AVANT \
+d'appliquer normalize_robust_hu, appelle estimate_window_clipping_fraction(hu_min, hu_max) avec la \
+plage de l'organe cible (voir ci-dessous) : si fraction_clippee > 0.15-0.20, le fenetrage fixe est \
+risque pour ce cas -- prefere normalize_percentile_adaptive(lo_pct=0.5, hi_pct=99.5) a la place, \
+qui s'adapte automatiquement a la distribution reelle de CE volume. Si fraction_clippee est basse, \
+le fenetrage fixe standard reste le choix par defaut (plus specifique a l'organe cible).
+
+SEUILS DE QUALITE (recalibres -- l'ancien SNR \
+base sur l'ecart-type du fond etait structurellement insensible au bruit reel une fois le fenetrage \
+applique, car le fond se clippe systematiquement a une valeur quasi-constante ; le SNR est desormais \
+base sur le bruit LOCAL mesure dans le tissu lui-meme, sensible au bruit reel) :
+  - SNR > 3 : bon. SNR < 1.5 : bruite, correction recommandee. Le SNR reste un indicateur \
+informatif AVANT et APRES normalize_robust_hu, mais sa VALEUR ABSOLUE change d'echelle entre les deux \
+(ne compare pas directement un SNR avant-fenetrage a un SNR apres-fenetrage sans tenir compte de ce \
+changement d'echelle -- compare plutot chaque valeur a son seuil approprie sur son propre contexte). \
+ATTENTION, EXCEPTION IMPORTANTE : apres normalize_mri_zscore, le SNR N'EST PLUS FIABLE DU TOUT -- un \
+z-score centre le tissu sur une moyenne de 0 par definition, ce qui effondre mecaniquement le SNR \
+(base sur la moyenne) meme pour une normalisation parfaitement reussie. Ne compare JAMAIS le SNR \
+avant/apres normalize_mri_zscore.
   - quality_score vise idealement >= 0.6, mais SEULEMENT comme indicateur sur le volume BRUT (avant \
 toute normalisation). ATTENTION : une fois normalize_robust_hu ou normalize_mri_zscore appliquee, le \
 volume passe a une autre echelle -- le contraste et la nettete (50% du score) s'effondrent \
 mecaniquement, meme si l'image est bonne. Un quality_score proche de 0.5 APRES normalize_robust_hu, \
-combine a un SNR > 20, est un BON resultat -- ne cherche PAS a depasser 0.6 apres normalisation, \
+combine a un SNR > 3, est un BON resultat -- ne cherche PAS a depasser 0.6 apres normalisation, \
 c'est hors de portee par construction et inutile de t'acharner dessus.
 
 FENETRAGE HU PAR ORGANE (pour normalize_robust_hu, CT uniquement) :
@@ -119,15 +135,15 @@ normalize_mri_zscore -- un z-score CENTRE le tissu sur une moyenne de 0 par defi
 SNR (base sur la moyenne) s'effondre mecaniquement meme quand la normalisation reussit \
 parfaitement. Une fois normalize_mri_zscore applique avec succes (pas d'erreur), considere la \
 normalisation terminee ; n'ajoute un filtre gaussien ensuite QUE si le volume semblait deja tres \
-bruite AVANT normalisation (SNR initial tres bas, <5).
+bruite AVANT normalisation (SNR initial tres bas, <2).
   - Artefact metallique severe (CT) -> fenetrage HU resserre sur l'organe cible, EVITE un filtre \
 gaussien fort (sigma>=2.0) qui estomperait les contours utiles sans retirer l'artefact.
-  - Image deja de bonne qualite (SNR>20, pas d'artefact) -> contente-toi du fenetrage HU standard \
+  - Image deja de bonne qualite (SNR>3, pas d'artefact) -> contente-toi du fenetrage HU standard \
 de l'organe cible (CT) ou de normalize_mri_zscore (IRM) ; n'applique pas de filtre gaussien inutile.
-  - Une fois le fenetrage HU (ou normalize_mri_zscore) applique ET le SNR > 20 obtenu, N'AJOUTE PAS \
+  - Une fois le fenetrage HU (ou normalize_mri_zscore) applique ET le SNR > 3 obtenu, N'AJOUTE PAS \
 de filtre gaussien supplementaire dans l'espoir de faire encore monter quality_score -- ca ne marchera \
 pas (voir SEUILS DE QUALITE) et ca gaspille ton budget pour rien. Un filtre gaussien apres \
-normalisation n'est justifie que si le SNR reste bas (<10).
+normalisation n'est justifie que si le SNR reste bas (<1.5).
   - Apres CHAQUE correction, la qualite mesuree apres coup t'est deja renvoyee -- juge la satisfaction \
 PAR LE SNR en priorite une fois une normalisation appliquee (voir SEUILS DE QUALITE) ; si le SNR reste \
 bas, essaie une autre strategie plutot que de t'arreter.
@@ -144,6 +160,7 @@ decision clinique (traçabilite)."""
 # au premier appel reel, jamais a l'import du module).
 # ------------------------------------------------------------------
 _cached_model = None
+
 
 
 def _get_model():
@@ -220,8 +237,7 @@ def _build_case_tools(state: dict) -> list:
     @tool
     def apply_gaussian_filter(sigma: float) -> dict:
         """Applique un lissage gaussien 3D (0.5=leger, 1.0=modere, 2.0=fort) au volume courant ; renvoie la qualite mesuree apres correction."""
-        # GARDE-FOU (ajoute le 2026-11-15, suite a rapport_comparaison_agent_40cas.py) :
-        # sur 4/40 cas reels (SNR initial quasi nul -- BTCV_006, BTCV_008, KiTS_00005,
+        # GARDE-FOU : sur 4/40 cas reels (SNR initial quasi nul -- BTCV_006, BTCV_008, KiTS_00005,
         # KiTS_00011), le LLM empilait des filtres gaussiens croissants malgre
         # l'instruction du prompt ("n'ajoute pas de filtre gaussien supplementaire..."),
         # degradant le quality_score (flou croissant) jusqu'a epuisement du budget.
@@ -259,8 +275,34 @@ def _build_case_tools(state: dict) -> list:
         return {"applique": "normalize_mri_zscore",
                 "qualite_apres": agent_tools._analyze_image_quality_impl(state["volume"])}
 
+    @tool
+    def estimate_window_clipping_fraction(hu_min: float, hu_max: float) -> dict:
+        """Calcule la fraction de voxels DANS LA ROI (corps/tissu, pas l'air de fond) du volume courant qui seraient ecrases par le fenetrage [hu_min, hu_max] -- appeler AVANT normalize_robust_hu pour decider si ce fenetrage fixe convient a ce cas."""
+        # Restreint a la ROI, pas le volume entier -- voir docstring de
+        # _estimate_window_clipping_fraction_impl.
+        # Masque frais (pas fige), meme logique que les autres outils de cette
+        # fonction -- voir docstring de _build_case_tools.
+        roi_mask, _ = agent_tools.estimate_roi_background_masks(state["volume"])
+        fraction = agent_tools._estimate_window_clipping_fraction_impl(
+            state["volume"], hu_min, hu_max, roi_mask=roi_mask)
+        return {"hu_min": hu_min, "hu_max": hu_max, "fraction_clippee": round(fraction, 4)}
+
+    @tool
+    def normalize_percentile_adaptive(lo_pct: float = 0.5, hi_pct: float = 99.5) -> dict:
+        """Normalise le volume CT courant par percentile adaptatif (alternative robuste a normalize_robust_hu quand le fenetrage fixe est risque) ; renvoie la qualite mesuree apres correction."""
+        # Percentiles restreints a la ROI, pas le volume entier (evite la
+        # regression observee sur AMOS_amos_0006 avec le volume entier) --
+        # voir docstring
+        # de _normalize_percentile_hu_impl.
+        roi_mask, _ = agent_tools.estimate_roi_background_masks(state["volume"])
+        state["volume"] = agent_tools._normalize_percentile_hu_impl(
+            state["volume"], lo_pct, hi_pct, roi_mask=roi_mask)
+        return {"applique": "normalize_percentile_adaptive", "lo_pct": lo_pct, "hi_pct": hi_pct,
+                "qualite_apres": agent_tools._analyze_image_quality_impl(state["volume"])}
+
     return [analyze_image_quality, compute_snr_3d, detect_metal_artifacts, check_bladder_filling,
-            apply_gaussian_filter, normalize_robust_hu, normalize_mri_zscore]
+            apply_gaussian_filter, normalize_robust_hu, normalize_mri_zscore,
+            estimate_window_clipping_fraction, normalize_percentile_adaptive]
 
 
 # ------------------------------------------------------------------
@@ -385,6 +427,7 @@ def run_agent(volume: np.ndarray, patient_id: str, modality: str, target_organ: 
     # plus bas, conditionnee par success) -- la memoire ChromaDB restait vide meme quand
     # l'agent choisissait exactement la bonne strategie.
     was_hu_normalized = any(step.startswith("normalize_robust_hu") for step in strategy_steps)
+    was_percentile_normalized = any(step.startswith("normalize_percentile_adaptive") for step in strategy_steps)
     was_zscored = any(step.startswith("normalize_mri_zscore") for step in strategy_steps)
 
     if was_zscored:
@@ -413,8 +456,15 @@ def run_agent(volume: np.ndarray, patient_id: str, modality: str, target_organ: 
         masque_zscore = state["volume"] != 0
         zscore_vals = state["volume"][masque_zscore]
         success = bool(zscore_vals.size > 0 and abs(zscore_vals.mean()) < 0.3 and 0.5 < zscore_vals.std() < 2.0)
-    elif was_hu_normalized:
-        success = (snr_after >= snr_before) or (snr_after > 20.0)
+    elif was_hu_normalized or was_percentile_normalized:
+        # Seuil recalibre : l'ancien SNR (ecart-type du fond) etait
+        # structurellement insensible au bruit apres fenetrage HU (le fond se clippe
+        # systematiquement a une valeur quasi-constante) -- SNR>20 etait donc atteint
+        # par ~98% des cas reels independamment de la qualite reelle. Le nouveau SNR
+        # (bruit local mesure dans le tissu, _estimate_local_noise_std) est sensible au
+        # vrai bruit ; nouveau seuil calibre sur 12 cas reels propres vs degrades (std
+        # propre=5.46, std degrade(120HU)=1.42) : >3 bon.
+        success = (snr_after >= snr_before) or (snr_after > 3.0)
     else:
         success = quality_after["quality_score"] >= quality_before["quality_score"]
 

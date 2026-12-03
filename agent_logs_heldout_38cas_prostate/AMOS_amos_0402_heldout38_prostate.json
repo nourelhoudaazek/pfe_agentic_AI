@@ -1,0 +1,33 @@
+{
+  "patient_id": "AMOS_amos_0402_heldout38_prostate",
+  "modality": "CT",
+  "target_organ": "prostate",
+  "artifacts_detected": [],
+  "snr_before": 0.019,
+  "snr_after": 3.406,
+  "quality_before": 0.4625,
+  "quality_after": 0.501,
+  "strategy": "estimate_window_clipping_fraction({'hu_min': -50, 'hu_max': 200}) -> normalize_percentile_adaptive({'lo_pct': 0.5, 'hi_pct': 99.5})",
+  "parameters": {
+    "tool_calls": [
+      {
+        "tool": "estimate_window_clipping_fraction",
+        "args": {
+          "hu_min": -50,
+          "hu_max": 200
+        }
+      },
+      {
+        "tool": "normalize_percentile_adaptive",
+        "args": {
+          "lo_pct": 0.5,
+          "hi_pct": 99.5
+        }
+      }
+    ]
+  },
+  "n_iterations": 2,
+  "llm_decision_text": "Cas initial très bruité (SNR=0.02), sans artefact métallique. La fraction de clipping pour le fenêtrage HU standard (-50, 200) sur la prostate est élevée (0,49), indiquant un risque de perte d'information ; une normalisation adaptative par percentiles (0,5-99,5) a donc été appliquée. La qualité obtenue est correcte : SNR=3.41, quality_score=0.501. Stratégie adaptée et résultat satisfaisant.",
+  "verification_steps": [],
+  "timestamps": "2026-11-28T01:20:49.759029+00:00"
+}

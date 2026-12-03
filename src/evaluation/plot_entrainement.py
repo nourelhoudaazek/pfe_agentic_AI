@@ -6,12 +6,12 @@ partir des logs reels deja produits -- rien n'est simule ni extrapole.
 
 Sources :
   - nnU-Net : tous les fichiers training_log_*.txt du fold 0 (plusieurs a
-    cause des reprises -- Decisions 15/17-22/25), parses directement.
+    cause des reprises), parses directement.
   - SwinUNETR : aucun fichier de log par epoque n'existe (le script
     d'entrainement n'ecrit que sur stdout, non capture) -- les points
-    utilises sont ceux mesures et documentes dans le journal de decisions
-    (Decision 19 : epoques 50-100 completees avec succes). Valeurs reprises
-    telles quelles, pas de point invente entre deux mesures.
+    utilises sont ceux mesures et documentes manuellement pendant
+    l'entrainement (epoques 50-100 completees avec succes). Valeurs
+    reprises telles quelles, pas de point invente entre deux mesures.
 
 A relancer tel quel une fois l'entrainement nnU-Net termine (ou a une
 epoque ulterieure) pour mettre a jour les figures avec les derniers logs.
@@ -56,8 +56,8 @@ ORGANES = [
     "Prostate / uterus",
 ]
 
-# SwinUNETR -- Dice de validation mesures et documentes (journal_decisions_mois3,
-# Decision 19). Pas de fichier log par epoque disponible pour ce modele.
+# SwinUNETR -- Dice de validation mesures et documentes manuellement.
+# Pas de fichier log par epoque disponible pour ce modele.
 SWINUNETR_DICE = {
     50: 0.0661, 55: 0.0932, 60: 0.0944, 65: 0.1016, 70: 0.1091,
     75: 0.1461, 80: 0.1288, 85: 0.1361, 90: 0.1530, 95: 0.1752, 100: 0.1903,
@@ -144,8 +144,9 @@ def fig_courbes_dice(ema_dice: dict, out_path: Path):
         text.set_color(ENCRE_SECONDAIRE)
 
     fig.text(0.01, 0.01,
-              "Sources : training_log_*.txt (fold 0, nnU-Net local) ; journal_decisions_mois3 "
-              "Decision 19 (SwinUNETR, pas de log par epoque capture). Aucune valeur extrapolee.",
+              "Sources : training_log_*.txt (fold 0, nnU-Net local) ; valeurs "
+              "mesurees manuellement (SwinUNETR, pas de log par epoque capture). "
+              "Aucune valeur extrapolee.",
               fontsize=6.5, color=ENCRE_MUTED)
     fig.savefig(out_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
