@@ -1,6 +1,9 @@
 # === Données et modèles (trop lourds) ===
-data/
-Datasets/
+# Ancré à la racine (/data/, /Datasets/) : une règle non ancrée matcherait
+# aussi src/data/, qui contient du CODE (dataset_utils.py, build_manifest.py,
+# ...) et doit rester versionné.
+/data/
+/Datasets/
 *.nii
 *.nii.gz
 *.npy
@@ -37,6 +40,15 @@ memoire/
 # === Outils locaux (config perso, pas un livrable) ===
 .claude/
 .vscode/
+
+# === src/data/exploration : artefacts intermediaires derriere les rapports
+# PDF (ceux-ci restent le livrable versionne) -- vignettes PNG par cas,
+# manifeste et stats brutes, regenerables via les scripts correspondants ===
+src/data/manifest.json
+src/data/leakage_report.txt
+src/data/exploration/rapport_*/*.png
+src/data/exploration/rapport_*/*.csv
+src/data/exploration/rapport_*/*.json
 
 # === Dumps de travail temporaires (extraction bibliographie, verifs ponctuelles) ===
 *_dump.txt
