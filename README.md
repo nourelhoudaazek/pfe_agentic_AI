@@ -218,6 +218,37 @@ total mesuré : 15.5 min — dépasse l'objectif du guide (< 10 min, calibré po
 une RTX 3090 24 Go) sur cette machine (RTX 4050 laptop, 6 Go VRAM), limite
 matérielle attendue et documentée, pas un défaut du pipeline.
 
+## Résultat principal : gain de l'agent adaptatif vs pipeline statique
+
+Objectif central du projet (guide, §7.2, Table 11 : *"Gain Dice ≥ +10 points sur
+les scans difficiles"*). Protocole : sur des cas **jamais vus par aucun fold
+d'entraînement** (`imagesTs`/`labelsTs`, confirmé via `splits_final.json`), un
+bruit gaussien synthétique contrôlé (std=120 HU, seed déterministe par cas) est
+ajouté, puis 3 branches sont comparées : brut, pipeline **statique**
+(fenêtrage HU fixe par organe) et **agent adaptatif** (LLM réel, outils de
+`agent_tools.py`). Déviation méthodologique assumée : le mirroring (TTA) du
+prédicteur nnU-Net est désactivé sur ces runs (contrainte GPU, RTX 4050 6 Go) —
+appliquée identiquement aux 3 branches, donc sans biais sur la comparaison
+*relative* agent vs statique.
+
+| Organe | Corpus (jeu held-out) | Gain Dice (moyenne) | p (t-test) | Significatif |
+|---|---|---|---|---|
+| Rein (droit+gauche, N=38 chacun) | AMOS/FLARE | +9,2 pts (droit +11,6 / gauche +6,8) | 0,0016 / 0,0080 | Oui |
+| Prostate (N=29) | AMOS/FLARE | +46,6 pts | <0,0001 | Oui |
+| Vessie (N=30) | AMOS/FLARE | +38,7 pts | <0,0001 | Oui |
+| Tumeur rénale (N=31) | KiTS (Phase 2) | +10,6 pts | 0,0068 | Oui |
+| Rein (N=31) | KiTS (Phase 2) | +1,7 pt | 0,191 | Non |
+
+**Mécanisme identifié** : sous bruit, la fenêtre HU fixe du pipeline statique
+peut tomber hors de l'intervalle de contraste réel du scan et effondrer
+totalement la prédiction (ex. Dice médian prostate statique = 0,005) ; l'agent
+choisit alors systématiquement une normalisation percentile **adaptative** à
+l'histogramme réel, ce qui le garde proche du niveau "sans bruit". 4/5
+combinaisons organe/corpus sont significatives ; la seule exception (rein sur
+KiTS) est conservée et expliquée plutôt que masquée : ce jeu de cas ne montre
+pas d'échec du pipeline statique à corriger, le gain n'a donc rien à récupérer
+ici. Détail complet et figures : journal de décisions (Décisions 67/70/71).
+
 ## Dashboard interactif (`src/dashboard/app.py`)
 
 Innovation du projet (autorisée explicitement, voir Decision 54) : interface
